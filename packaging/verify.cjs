@@ -41,6 +41,11 @@ const pythonChecks = [
   'import base64',
   'sample = (ENGINE_ROOT / "src/assets/app-icon/yaam-dark-tile.png").read_bytes()',
   'assert codec({"op":"image", "bytes":base64.b64encode(sample).decode()})["src"].startswith("data:image/")',
+  'from PIL import Image, features',
+  'raster = Image.new("RGB", (64, 100), "#4983af")',
+  'formats = ["PNG", "JPEG", "GIF", "WEBP", "TIFF", "BMP"]',
+  'if "avif" in features.get_supported(): formats.append("AVIF")',
+  'for fmt in formats: raster.save(pathlib.Path(sys.argv[1]) / fmt, format=fmt)',
   'print("Verified packaged Python", sys.version.split()[0], "and native dependencies.")',
 ].join('\n');
 
@@ -65,7 +70,8 @@ async function verify() {
   for (const options of [{}, { env: { ...process.env } }]) {
     probe({ cwd: project, timeout: 15000, windowsHide: true, ...options });
   }
-  execFileSync(BUNDLED_PYTHON, ['-c', pythonChecks], {
+  const fixtures = fs.mkdtempSync(path.join(path.dirname(project), 'image-formats-'));
+  execFileSync(BUNDLED_PYTHON, ['-c', pythonChecks, fixtures], {
     cwd: project, env, timeout: 180000, stdio: 'inherit', windowsHide: true,
   });
   for (const file of ['src/renderer/styles.css', 'src/renderer/project.html', 'src/i18n/scheme.json',
@@ -81,6 +87,19 @@ async function verify() {
   assert.equal(load('@napi-rs/canvas').createCanvas(8, 8).width, 8);
   const image = await load('sharp')(path.join(app, 'src/assets/app-icon/yaam-dark-tile.png')).metadata();
   assert.equal(image.width, 512);
+  if (process.platform === 'linux') {
+    assert.ok(load.resolve('@img/sharp-wasm32/sharp.node').startsWith(app + path.sep));
+    assert.throws(() => load.resolve('@img/sharp-linux-' + process.arch + '/sharp.node'), { code: 'MODULE_NOT_FOUND' });
+  }
+  const { decodeImageInWorker, imageFormat } = load('./src/main/image-preview-decoder');
+  const formats = fs.readdirSync(fixtures);
+  for (const format of formats) {
+    const bytes = fs.readFileSync(path.join(fixtures, format));
+    const preview = await decodeImageInWorker({ bytes, size: 48 });
+    assert.equal(imageFormat(preview), 'png', format);
+    assert.equal(preview.readUInt32BE(20), 48, format);
+  }
+  console.log('Verified image preview workers for ' + formats.join(', '));
   assert.equal(await service.call('project.create', { root: project, version }), project);
   service.close();
   assert.equal((await service.call('project.open', { root: project, version })).ok, true);

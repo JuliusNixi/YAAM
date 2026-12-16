@@ -122,5 +122,8 @@
   },
   "allowScripts": {
     "@parcel/watcher@2.5.1": true
+  },
+  "optionalDependencies": {
+    "@img/sharp-wasm32": "0.35.6"
   }
 }

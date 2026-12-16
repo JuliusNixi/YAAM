@@ -58,6 +58,19 @@ function installApplication() {
   fs.unlinkSync(path.join(app, 'package-lock.json'));
   const modules = path.join(app, 'node_modules');
   fs.rmSync(path.join(modules, '.package-lock.json'), { force: true });
+  // Electron on Linux exports system GLib symbols that conflict with the
+  // copy in native libvips. Use sharp's own WASM backend in this bundle.
+  // Other platforms keep their native bindings and need no WASM fallback.
+  const wasm = path.join(modules, '@img/sharp-wasm32');
+  if (platform === 'linux') {
+    const meta = name => JSON.parse(fs.readFileSync(path.join(modules, name, 'package.json'), 'utf8'));
+    if (meta('@img/sharp-wasm32').version !== meta('sharp').version) throw Error('Mismatched sharp backends.');
+    for (const prefix of ['sharp-linux-', 'sharp-libvips-linux-']) {
+      fs.rmSync(path.join(modules, '@img', prefix + arch), { recursive: true, force: true });
+    }
+  } else {
+    fs.rmSync(wasm, { recursive: true, force: true });
+  }
   // These libraries are consumed exclusively via their browser distributions.
   for (const folder of ['monaco-editor/esm', 'monaco-editor/dev', 'monaco-editor/min-maps',
     'mermaid/dist/chunks/mermaid.esm', 'mermaid/dist/chunks/mermaid.esm.min']) {

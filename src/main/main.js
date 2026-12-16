@@ -672,7 +672,11 @@ async function rememberRecentProject(folder) {
   await saveGeneralSettings(generalSettings);
 }
 
-function openProjectAt(win, folder, { create = false } = {}) {
+async function openProjectAt(win, folder, { create = false } = {}) {
+  // The home screen can accept a click while closeProjectNow is finishing
+  // its navigation and releasing the previous lock. Wait only for that
+  // handoff. Concurrent open requests still use changeProject's busy guard.
+  if (!projectRoot && projectLock && projectChange) await projectChange;
   return changeProject(() => prepareProject(win, folder, create), null);
 }
 

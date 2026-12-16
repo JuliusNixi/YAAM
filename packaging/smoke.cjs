@@ -91,14 +91,14 @@ async function desktop(executable, project, env, profile) {
     await ready('!!(window.YAAM && document.getElementById("new-project")?.innerText.trim())');
     assert.equal(await evaluate('YAAM.getSettingsSync().version'), version);
     assert.ok(fs.existsSync(path.join(env.HOME, '.YAAM/YAAM-general-settings.json')));
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const opened = await evaluate('YAAM.openRecentProject(' + JSON.stringify(project) + ')');
-      assert.equal(opened?.ok, true);
+      assert.equal(opened?.ok, true, 'Opening the project, attempt ' + (attempt + 1));
       assert.equal(opened.root, project);
       await evaluate('setTimeout(() => { location.href = "project.html"; }, 50); true');
       await ready('!!(window.YAAMCode && window.saveWorkflowProject && document.getElementById("chat-layout"))');
       assert.equal(await evaluate('YAAM.getProject().then(p => p.root)'), project);
-      if (!attempt) {
+      if (attempt < 2) {
         await evaluate('setTimeout(() => { YAAM.closeProject(); }, 50); true');
         await ready('!!document.getElementById("new-project") && !!document.querySelector("#recent-projects-list button")');
       }
