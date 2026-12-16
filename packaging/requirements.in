@@ -4,3 +4,9 @@ pymupdf<2
 # Linux pywebview needs an explicit GUI backend. Link to GTK & WebKit from apt.
 pycairo>=1.26; sys_platform == "linux"
 PyGObject>=3.50,<3.52; sys_platform == "linux"
+# Build the current cryptography release from source on Intel Macs.
+cryptography>=51.0.1; sys_platform == "darwin"
+# These wheels require a modern macOS deployment target during resolution.
+mlx>=0.29.4; sys_platform == "darwin" and platform_machine == "arm64"
+torch>=2.13.0; sys_platform == "darwin" and platform_machine == "arm64"
+setuptools>=84.1.0; sys_platform == "darwin" and platform_machine == "arm64"

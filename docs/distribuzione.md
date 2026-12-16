@@ -28,6 +28,8 @@ Per Windows consulta la [guida dedicata](installazione-windows.md). Per macOS o 
 sudo apt install build-essential pkg-config python3.12-dev python3.12-venv libcairo2-dev libgirepository1.0-dev gir1.2-gtk-3.0 gir1.2-webkit2-4.1 libarchive13t64 libasound2t64 libnss3 libgbm1
 ```
 
+Su **Mac Intel**, installa anche Rust e OpenSSL 3. Con Homebrew esegui `brew install rust openssl@3` e poi `export OPENSSL_STATIC=1 OPENSSL_DIR="$(brew --prefix openssl@3)"` nella shell usata per l’installazione. Questi strumenti servono solo per compilare dai sorgenti.
+
 In una cartella nuova, usando un profilo distinto da quello di lavoro se YAAM è già in esecuzione, avvia la versione di sviluppo.
 
 ```sh
@@ -56,7 +58,7 @@ npm run release:build
 
 | Sistema | Strumenti aggiuntivi | Artefatto in `dist/` |
 | --- | --- | --- |
-| macOS Apple Silicon o Intel | Command Line Tools per Xcode, codesign e hdiutil | Immagine DMG con app e collegamento ad Applicazioni |
+| macOS 15+ Apple Silicon o Intel | Command Line Tools per Xcode, codesign e hdiutil. Su Intel servono anche Rust e OpenSSL 3 con librerie statiche per compilare `cryptography` | Immagine DMG con app e collegamento ad Applicazioni |
 | Windows x64 | PowerShell 7 (`pwsh.exe`), Inno Setup 6.3 o successivo | Setup EXE con i prerequisiti Microsoft |
 | Ubuntu 24.04 AMD64 o ARM64 | Dipendenze GTK indicate sopra, dpkg-deb e xz | Pacchetto DEB con voce nel menu e comando `yaam` |
 
@@ -67,7 +69,7 @@ Per replicare i controlli dopo l’installazione su una macchina di prova, passa
 ## Manutenzione della distribuzione
 
 - `package.json` elenca in `files` i sorgenti, gli strumenti e i test necessari. `packaging/files.cjs` include anche il lockfile e i metadati Git del progetto. Esegui `node packaging/files.cjs --export <cartella-nuova>` per esportare solo la selezione. `--check` confronta l’elenco con l’indice Git e segnala anche i file in più.
-- Aggiorna i requisiti Python in `engine/requirements.txt` e `packaging/requirements.in`. Rigenera i lockfile con `uv pip compile --generate-hashes --no-header --no-annotate --python-version 3.12.16 --python-platform <target> packaging/requirements.in -o <lockfile>`. Usa le piattaforme definite in `packaging/runtime.py`, preferendo wheel native per le librerie compilate. Verifica entrambe le architetture prima di condividere il lockfile Linux.
+- Aggiorna i requisiti Python in `engine/requirements.txt` e `packaging/requirements.in`. Rigenera i lockfile con `uv pip compile --generate-hashes --no-header --no-annotate --python-version 3.12.16 --python-platform <target> --only-binary onnxruntime,ctranslate2,av,pypandoc-binary,pymupdf,numpy,lxml,tokenizers,pyobjc-core,pyobjc-framework-Cocoa,pyobjc-framework-Quartz,pyobjc-framework-WebKit packaging/requirements.in -o <lockfile>`. Usa le piattaforme definite in `packaging/runtime.py`. Per i target Apple imposta `MACOSX_DEPLOYMENT_TARGET=15.0` prima di risolvere le dipendenze. Verifica entrambe le architetture prima di condividere il lockfile Linux.
 - Mantieni allineati versione, lockfile, riferimenti nel README e tag. Scarica gli artefatti di **una sola esecuzione** riuscita sul commit da pubblicare. Riuniscili in una cartella vuota e verifica i file con `node packaging/checksums.cjs <cartella>` e `gh attestation verify`. Crea la release in bozza sullo stesso commit e pubblicala dopo aver controllato gli allegati.
 
 La selezione pubblica comprende i test di distribuzione, primo avvio e traduzione. I comandi per le suite di sviluppo estese richiedono il checkout di sviluppo con le rispettive fixture. Progetti, profili, ambienti virtuali, report e campioni locali non sono parte della distribuzione.

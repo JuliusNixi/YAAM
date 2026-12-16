@@ -137,7 +137,7 @@ async function terminateTree(child, graceMs = 800, deps = {}) {
 
   async function inspect() {
     try {
-      const timeout = Math.max(1, Math.min(1000, Math.ceil(deadline - now())));
+      const timeout = Math.max(1, Math.min(deps.inspectionTimeoutMs ?? 1000, Math.ceil(deadline - now())));
       const table = await withinTimeout(() => inspectTable(timeout), timeout);
       if (!Array.isArray(table) || table.some((entry) => !Number.isSafeInteger(entry.pid)
         || !Number.isSafeInteger(entry.parent) || !Number.isSafeInteger(entry.group)

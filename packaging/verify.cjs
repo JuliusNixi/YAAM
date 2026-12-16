@@ -56,6 +56,9 @@ async function verify() {
   const env = cliEnv({ engineRoot: app, project: true });
   assert.equal(env.PYTHONPATH, app);
   assert.equal(env.PYTHONHOME, undefined);
+  const processes = load('./src/main/app-processes').createAppProcesses({ env: { ...process.env } });
+  await processes.capture();
+  console.log('Verified installed process inventory for shutdown.');
   const probe = await service.streamLauncher('clock', ['-c',
     'import engine, sys; assert sys.flags.safe_path and sys.flags.no_user_site and sys.dont_write_bytecode'],
     engine.resolvePythonAsync, execFileSync);

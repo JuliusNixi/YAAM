@@ -45,6 +45,7 @@
     "THIRD_PARTY.md",
     "docs/distribuzione.md",
     "docs/installazione-windows.md",
+    "docs/yaam-chat.png",
     "tests/distribution.test.js",
     "tests/release.test.js",
     "tests/first-start.test.js",

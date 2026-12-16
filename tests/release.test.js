@@ -12,11 +12,30 @@ test('Linux can inventory its running process before quitting', { skip: process.
   await createAppProcesses({ env: { ...process.env } }).capture();
 });
 
+test('Windows uses its isolated bundled interpreter for process snapshots', async () => {
+  const { createAppProcesses } = require('../src/main/app-processes');
+  const snapshots = [];
+  const tracker = createAppProcesses({ pid: 37, platform: 'win32', python: 'packaged-python.exe', env: {},
+    command: async (file, args, options) => {
+      assert.equal(file, 'packaged-python.exe');
+      assert.deepEqual(args.slice(0, 2), ['-I', '-B']);
+      assert.equal(path.basename(args[2]), 'windows_processes.py');
+      assert.ok(fs.statSync(args[2]).isFile());
+      assert.equal(options.env.YAAM_PROCESS_OWNER, undefined);
+      snapshots.push(options.timeout);
+      return { stdout: '[{"ProcessId":37,"ParentProcessId":1,"CreationDate":12.5}]' };
+    } });
+  await tracker.capture();
+  await tracker.stop();
+  assert.equal(snapshots.length, 2);
+  assert.ok(snapshots.every(timeout => timeout > 1000 && timeout <= 3500));
+});
+
 test('only explicit release inputs are selected, with no machine-specific files', () => {
   const sources = sourceFiles();
   assert.equal(sources.length, new Set(sources.map(key => key.toLowerCase())).size);
   for (const filename of ['package-lock.json', '.github/workflows/release.yml', 'LICENSE',
-    'README.md', 'packaging/build.cjs', 'packaging/smoke.cjs', 'packaging/verify.cjs']) {
+    'README.md', 'docs/yaam-chat.png', 'packaging/build.cjs', 'packaging/smoke.cjs', 'packaging/verify.cjs']) {
     assert.ok(sources.includes(filename), filename);
   }
   for (const filename of sources) {
@@ -30,6 +49,13 @@ test('only explicit release inputs are selected, with no machine-specific files'
   assert.equal(manifest.license, 'AGPL-3.0-only');
   assert.equal(require('../package-lock.json').version, manifest.version);
   assert.ok(!manifest.yaamBundledRuntime);
+});
+
+test('the README links the five versioned downloads and its illustration', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const prefix = 'https://github.com/JuliusNixi/YAAM/releases/download/v' + manifest.version + '/';
+  for (const name of names) assert.ok(readme.includes('](' + prefix + name + ')'), name);
+  assert.ok(readme.includes('](docs/yaam-chat.png)'));
 });
 
 test('release selection refuses symbolic links even through a parent directory', t => {

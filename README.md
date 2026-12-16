@@ -13,7 +13,9 @@
 
 **YAAM è un’app desktop per lavorare con più agenti IA sullo stesso progetto.** Apri una cartella, collega le CLI native dei provider e scegli quale modello usare per ogni attività. Chat, codice, documenti e risultati rimangono organizzati nel progetto, con accessi che puoi gestire per ogni conversazione.
 
-Puoi chiedere a un agente di esaminare una specifica, affidare l’implementazione a un secondo e far verificare il risultato a un terzo. Ogni agente può usare il modello e gli strumenti più adatti al lavoro che gli hai assegnato.
+![Interfaccia di YAAM in italiano con la chat sui test CSV, la cronologia del progetto e i modelli assegnati](docs/yaam-chat.png)
+
+*Un progetto di esempio con dati fittizi. La chat `@esempi` definisce i casi da coprire, `@export` scrive la funzione e `@test` verifica il risultato.*
 
 ## Cosa puoi fare
 
@@ -22,7 +24,7 @@ Puoi chiedere a un agente di esaminare una specifica, affidare l’implementazio
 | **Chat** | Affianca conversazioni, assegna attività, segui i sottoagenti e passa un risultato da una chat all’altra. |
 | **File e codice** | Esamina le modifiche con Git, apri un terminale, modifica codice e lavora su notebook Jupyter. |
 | **Base di conoscenza** | Raccogli specifiche e documentazione. Scegli quali file o cartelle rendere disponibili a ogni chat. |
-| **Workflow** | Collega agenti, condizioni e strumenti in un flusso visuale. Salvalo nel progetto per eseguirlo di nuovo. |
+| **Flusso di lavoro** | Collega agenti, condizioni e strumenti in un flusso visuale. Salvalo nel progetto per eseguirlo di nuovo. |
 | **Anteprime** | Controlla documenti, immagini, formule, diagrammi e pagine HTML direttamente dove lavori. |
 
 ## Scarica YAAM
@@ -66,7 +68,7 @@ flowchart LR
   E -- "Approvato" --> F["Consegna"]
 ```
 
-Per uno scambio occasionale, cita la chat con `@` e scegli i permessi. Per un processo che ripeti spesso, salva i passaggi in **Workflow**.
+Per uno scambio occasionale, cita la chat con `@` e scegli i permessi. Per un processo che ripeti spesso, salva i passaggi in **Flusso di lavoro**.
 
 ## Dati e accessi
 

@@ -16,6 +16,24 @@ def run(*args, **kwargs):
     subprocess.run(args, check=True, **kwargs)
 
 
+def check_macos_libraries(binaries):
+    # Check actual load commands, not LC_ID_DYLIB. Upstream wheels may
+    # contain an absolute build path in their library's own identifier.
+    for offset in range(0, len(binaries), 48):
+        output = subprocess.check_output(["otool", "-l", *binaries[offset:offset + 48]], text=True)
+        command = None
+        for line in output.splitlines():
+            row = line.strip()
+            if row.startswith("cmd "):
+                command = row.split()[1]
+            if command not in ("LC_LOAD_DYLIB", "LC_LOAD_WEAK_DYLIB", "LC_REEXPORT_DYLIB"):
+                continue
+            if row.startswith("name "):
+                library = row[5:].split(" (offset")[0]
+                if not library.startswith(("@", "/usr/lib/", "/System/Library/")):
+                    raise RuntimeError(f"Non-portable macOS library reference: {library}")
+
+
 def macos(bundle, artifacts, version, arch):
     contents = bundle / "Contents"
     resources = contents / "Resources"
@@ -52,6 +70,7 @@ def macos(bundle, artifacts, version, arch):
     # inside its frameworks, e.g. app_shim_loader and chrome_crashpad_handler.
     # Preserve valid upstream signatures. The bundle passes below sign each
     # framework's main library and each app's main executable.
+    binaries = []
     for file in chain(resources.rglob("*"), frameworks.rglob("*")):
         if file.is_symlink() or not file.is_file():
             continue
@@ -63,8 +82,10 @@ def macos(bundle, artifacts, version, arch):
         with file.open("rb") as stream:
             if stream.read(4) not in (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
                 continue
+        binaries.append(file)
         if subprocess.run(["codesign", "--verify", file], capture_output=True).returncode:
             sign(file)
+    check_macos_libraries(binaries)
     for pattern in ("*.app", "*.framework"):
         for file in sorted(frameworks.glob(pattern)):
             sign(file)

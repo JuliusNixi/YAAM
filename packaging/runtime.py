@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -55,8 +56,19 @@ def install(resources, target):
     python = prefix / ("python.exe" if windows else "bin/python3")
     lock = HERE / ("linux.lock" if target.startswith("linux") else target + ".lock")
     pip = [str(python), "-I", "-B", "-m", "pip", "--isolated", "--disable-pip-version-check"]
+    build_env = os.environ.copy()
+    if target == "darwin-x64":
+        # Recent cryptography releases publish macOS wheels only for arm64.
+        # Link OpenSSL statically so the installed app does not require Homebrew.
+        openssl = build_env.get("OPENSSL_DIR") or subprocess.check_output(
+            ["brew", "--prefix", "openssl@3"], text=True).strip()
+        for name in ("libssl.a", "libcrypto.a"):
+            if not (Path(openssl) / "lib" / name).is_file():
+                raise RuntimeError(f"Static OpenSSL library missing: {name}")
+        build_env.update(OPENSSL_DIR=openssl, OPENSSL_STATIC="1", MACOSX_DEPLOYMENT_TARGET="15.0")
     subprocess.run(pip + ["install", "--require-hashes", "--no-compile", "--no-warn-script-location",
-                          "--retries", "5", "--timeout", "90", "--progress-bar", "off", "-r", str(lock)], check=True)
+                          "--retries", "5", "--timeout", "90", "--progress-bar", "off", "-r", str(lock)],
+                   env=build_env, check=True)
     subprocess.run(pip + ["check"], check=True)
     inventory = json.loads(subprocess.check_output(pip + ["list", "--format=json"]))
     inventory = [entry for entry in inventory if entry["name"].lower() != "pip"]

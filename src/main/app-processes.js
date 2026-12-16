@@ -1,6 +1,8 @@
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { randomUUID } = require("node:crypto");
+const path = require("node:path");
+const { BUNDLED_PYTHON, ENGINE_CWD } = require("./paths");
 const { terminateTree, observeTree } = require("./chat-process-tree");
 
 const OWNER_ENV = "YAAM_PROCESS_OWNER";
@@ -11,9 +13,10 @@ const run = promisify(execFile);
 // Ancestry also covers Electron helpers and programs that filter their env.
 function createAppProcesses({ pid = process.pid, env = process.env,
   platform = process.platform, command = run, kill = process.kill.bind(process),
-  token = randomUUID(), preservePids = () => [] } = {}) {
+  token = randomUUID(), preservePids = () => [], python = BUNDLED_PYTHON } = {}) {
   env[OWNER_ENV] = token; // Always replace a marker inherited from another YAAM.
   const root = { pid, exitCode: null, signalCode: null };
+  const inspectionTimeoutMs = platform === "win32" ? 3500 : 1000;
 
   async function table(timeout = 1000) {
     let rows;
@@ -24,7 +27,11 @@ function createAppProcesses({ pid = process.pid, env = process.env,
     const options = { timeout, maxBuffer: 32 * 1024 * 1024, env: { ...inspectionEnv, LC_ALL: 'C' }, windowsHide: true };
     if (platform === "win32") {
       const script = "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CreationDate | ConvertTo-Json -Compress";
-      const pending = command("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], options);
+      // Avoid PowerShell module discovery and a cold WMI query in the
+      // installed app. Keep the existing fallback in a source checkout.
+      const pending = python
+        ? command(python, ["-I", "-B", path.join(ENGINE_CWD, "engine", "windows_processes.py")], options)
+        : command("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], options);
       inspectionPid = pending.child?.pid;
       const { stdout } = await pending;
       const parsed = JSON.parse(stdout);
@@ -62,9 +69,9 @@ function createAppProcesses({ pid = process.pid, env = process.env,
 
   return {
     token,
-    capture: () => observeTree(root, table),
+    capture: () => observeTree(root, () => table(inspectionTimeoutMs)),
     stop: () => terminateTree(root, 800, { preserveRoot: true, preservePids, platform, processTable: table,
-      killWaitMs: 4000,
+      killWaitMs: 4000, inspectionTimeoutMs,
       kill: platform === "win32" ? async target => {
         await command("taskkill", ["/PID", String(target), "/T", "/F"], { timeout: 1000, windowsHide: true });
       } : kill,
