@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>YAAM</title>
+    <script src="js/theme.js"></script>
+    <script defer src="js/window-chrome.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="chat-rdp.css" />
+    <link rel="stylesheet" href="chat-terminals.css" />
+    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  </head>
+  <body class="h-screen overflow-hidden bg-base-100">
+    <div class="flex h-full">
+      <aside
+        id="project-sidebar"
+        class="project-sidebar flex h-full shrink-0 flex-col bg-base-200"
+      >
+        <ul class="menu w-full gap-3 px-5 pt-6">
+          <li>
+            <a id="nav-chat" class="menu-active">
+              <!-- Chat icon from https://img.icons8.com/ios/50/chat-message.png -->
+              <span class="chat-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Chat"></span>
+            </a>
+          </li>
+          <li>
+            <a id="nav-usage">
+              <!-- Usage icon from https://img.icons8.com/fluency-systems-regular/48/website-analytics.png -->
+              <span class="usage-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Usage"></span>
+            </a>
+          </li>
+          <li>
+            <a id="nav-kb">
+              <!-- Open book icon from https://img.icons8.com/ios/50/open-book.png -->
+              <span class="kb-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Knowledge Base"></span>
+            </a>
+          </li>
+          <li>
+            <a id="nav-workflow">
+              <!-- Workflow icon from https://img.icons8.com/ios/50/serial-tasks--v1.png -->
+              <span class="workflow-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Workflow"></span>
+            </a>
+          </li>
+          <li>
+            <a id="nav-code">
+              <!-- Source code icon from https://img.icons8.com/ios/50/source-code.png -->
+              <span class="code-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Code"></span>
+            </a>
+          </li>
+          <li>
+            <a id="nav-connections" href="#connections-view" aria-controls="connections-view"
+              aria-label="" data-i18n-aria="Connections" title="" data-i18n-title="Connections">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="2.5" y="3.5" width="19" height="14" rx="2"/><path d="M12 18v3m-4 0h8"/>
+              </svg>
+              <span class="sidebar-label" data-i18n="Connections"></span>
+            </a>
+          </li>
+        </ul>
+        <ul class="menu w-full gap-3 px-5 pb-6 mt-auto">
+          <li>
+            <a id="nav-close-project" role="button" aria-label="" data-i18n-aria="Close project">
+              <!-- Home icon from https://img.icons8.com/ios/100/home--v1.png -->
+              <span class="close-project-icon" aria-hidden="true"></span>
+              <span class="sidebar-label" data-i18n="Close project"></span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+      <div id="sidebar-divider" class="sidebar-divider" role="separator"></div>
+
+      <main class="relative min-h-0 min-w-0 flex-1">
+        <div id="workflow-view" class="absolute inset-0 hidden">
+        <div id="workflow-canvas" class="workflow-canvas">
+          <div id="workflow-world" class="workflow-world">
+            <svg id="workflow-edges" class="workflow-edges" aria-hidden="true">
+              <defs>
+                <marker
+                  id="edge-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z"></path>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <svg id="align-guides" class="align-guides" aria-hidden="true"></svg>
+          <div id="selection-marquee" class="selection-marquee hidden"></div>
+        </div>
+        <div id="canvas-run-bar" class="absolute left-1/2 top-8 z-10 flex -translate-x-1/2 items-center gap-4">
+          <button
+            type="button"
+            id="canvas-run"
+            class="tooltip tooltip-bottom hover-relief text-base-content"
+            aria-label=""
+            data-i18n-aria="Run workflow"
+            data-i18n-tip="Run workflow"
+            data-tip=""
+          >
+            <!-- Play icon from https://img.icons8.com/ios/50/play--v1.png -->
+            <span class="canvas-tool-icon canvas-tool-play" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="canvas-runs"
+            class="tooltip tooltip-bottom hover-relief text-base-content"
+            aria-label=""
+            data-i18n-aria="Executions"
+            data-i18n-tip="Executions"
+            data-tip=""
+          >
+            <!-- List icon from https://img.icons8.com/ios/100/list.png -->
+            <span class="canvas-tool-icon canvas-tool-list" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="canvas-tools" class="absolute bottom-8 right-8 z-10 flex flex-col items-center gap-4">
+          <button
+            type="button"
+            id="canvas-grid"
+            class="tooltip tooltip-left hover-relief text-base-content"
+            aria-label=""
+            aria-pressed="false"
+            data-i18n-aria="Hide background dots"
+            data-i18n-tip="Hide background dots"
+            data-tip=""
+          >
+            <!-- Grid icon from https://img.icons8.com/ios/100/grid.png -->
+            <span class="canvas-tool-icon canvas-tool-grid" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="canvas-select"
+            class="tooltip tooltip-left hover-relief text-base-content"
+            aria-label=""
+            aria-pressed="false"
+            data-i18n-aria="Enable selection mode"
+            data-i18n-tip="Enable selection mode"
+            data-tip=""
+          >
+            <!-- Select icon from https://img.icons8.com/pulsar-line/48/rectangle.png -->
+            <span class="canvas-tool-icon canvas-tool-select" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="canvas-zoom-in"
+            class="tooltip tooltip-left hover-relief text-base-content"
+            aria-label=""
+            data-i18n-aria="Zoom in"
+            data-i18n-tip="Zoom in"
+            data-tip=""
+          >
+            <!-- Zoom in icon from https://img.icons8.com/ios/100/zoom-in.png -->
+            <span class="canvas-tool-icon canvas-tool-zoom-in" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="canvas-zoom-out"
+            class="tooltip tooltip-left hover-relief text-base-content"
+            aria-label=""
+            data-i18n-aria="Zoom out"
+            data-i18n-tip="Zoom out"
+            data-tip=""
+          >
+            <!-- Zoom out icon from https://img.icons8.com/ios/100/zoom-out.png -->
+            <span class="canvas-tool-icon canvas-tool-zoom-out" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="canvas-home"
+            class="tooltip tooltip-left hover-relief text-base-content"
+            aria-label=""
+            data-i18n-aria="Reset view"
+            data-i18n-tip="Reset view"
+            data-tip=""
+          >
+            <!-- Home icon from https://img.icons8.com/material-outlined/24/home--v2.png -->
+            <span class="canvas-tool-icon canvas-tool-home" aria-hidden="true"></span>
+          </button>
+        </div>
+        </div>
+        <div id="usage-view" class="absolute inset-0 z-20 hidden overflow-y-auto bg-base-100 p-8">
+          <h1 class="flex items-center gap-3 text-lg font-medium">
+            <span class="usage-icon" aria-hidden="true"></span>
+            <span data-i18n="Usage"></span>
+          </h1>
+          <div
+            id="usage-loading"
+            class="usage-loading hidden"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <span
+              class="loading loading-spinner usage-loading-spinner text-base-content"
+              data-i18n-aria="Loading..."
+              aria-label=""
+            ></span>
+          </div>
+          <p
+            id="usage-empty"
+            class="mt-8 hidden max-w-xl text-sm text-base-content/60"
+            data-i18n="No provider is connected. Connect one in Settings to see its usage."
+          ></p>
+          <div id="usage-list" class="mt-8 flex max-w-xl flex-col gap-6"></div>
+          <button
+            type="button"
+            id="usage-refresh"
+            class="hover-relief mt-8 inline-flex items-center gap-2 font-medium"
+            aria-busy="false"
+          >
+            <span data-i18n="Refresh"></span>
+            <span
+              class="loading loading-spinner loading-xs usage-refresh-spinner hidden"
+              aria-hidden="true"
+            ></span>
+          </button>
+        </div>
+        <section id="connections-view" class="absolute inset-0 hidden overflow-y-auto bg-base-100 p-8" aria-labelledby="connections-title">
+          <div class="connections-header">
+            <h1 id="connections-title" class="text-lg font-medium" data-i18n="Connections"></h1>
+            <button id="connections-connect" class="btn btn-sm" type="button" aria-haspopup="dialog"
+              aria-controls="connection-chat-dialog" data-i18n="Connect a chat"></button>
+          </div>
+          <p id="connections-status" role="status" class="mt-8 text-sm text-base-content/60"></p>
+          <ul id="connections-list"></ul>
+        </section>
+        <div id="kb-view" class="absolute inset-0 hidden overflow-y-auto bg-base-100 p-8">
+          <h1 class="flex items-center gap-3 text-lg font-medium">
+            <span class="kb-icon" aria-hidden="true"></span>
+            <span data-i18n="Knowledge Base"></span>
+          </h1>
+          <p
+            id="kb-empty"
+            class="mt-8 hidden max-w-xl text-sm text-base-content/60"
+            data-i18n="The knowledge base is empty."
+          ></p>
+          <p id="kb-error" class="mt-8 hidden max-w-xl text-sm text-error"></p>
+          <p id="kb-notice" class="mt-8 hidden max-w-xl text-sm text-error" role="status"></p>
+          <div class="kb-explorer-layout mt-8 max-w-xl">
+            <div id="kb-list" class="kb-explorer min-w-0 flex-1" role="list"></div>
+          </div>
+        </div>
+        <div id="code-view" class="code-view absolute inset-0 hidden flex flex-col bg-base-100">
+          <div id="code-layout" class="chat-layout"></div>
+          <div id="code-empty" class="code-empty">
+            <span class="code-icon" aria-hidden="true"></span>
+            <p id="code-empty-text" data-i18n="Select a file to open it here."></p>
+          </div>
+        </div>
+        <div id="chat-view" class="absolute inset-0 flex flex-col bg-base-100">
+          <div id="chat-layout" class="chat-layout">
+          <section class="chat-pane">
+            <header class="chat-pane-header">
+              <span class="chat-pane-title"></span>
+              <button class="chat-pane-close" type="button" aria-label="" data-i18n-aria="Close panel" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+            </header>
+            <div id="chat-search" class="chat-search" role="search" aria-label="" data-i18n-aria="Search this chat" hidden>
+              <div class="chat-search-query">
+                <input id="chat-search-input" class="chat-search-input" type="search" aria-label="" data-i18n-aria="Search this chat" placeholder="" data-i18n-placeholder="Search this chat" autocomplete="off" spellcheck="false">
+                <button id="chat-search-ignore-case" type="button" class="chat-search-button chat-history-search-case hover-relief"
+                  aria-label="" data-i18n-aria="Ignore case" title="" aria-pressed="false">
+                  <span class="chat-history-search-case-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+              <span id="chat-search-count" class="chat-search-count" role="status" aria-live="polite">0 / 0</span>
+              <button id="chat-search-prev" class="chat-search-button" type="button" aria-label="" data-i18n-aria="Previous match" title=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg></button>
+              <button id="chat-search-next" class="chat-search-button" type="button" aria-label="" data-i18n-aria="Next match" title=""><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+              <button id="chat-search-close" class="chat-search-button" type="button" aria-label="" data-i18n-aria="Close search" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+            </div>
+          <div id="chat-conversation" class="chat-conversation">
+            <div class="chat-message-viewport">
+              <div id="chat-thread" class="chat-thread min-h-0 min-w-0 flex-1 overflow-y-auto" role="log" aria-label="" data-i18n-aria="Chat" aria-live="polite" aria-relevant="additions text"></div>
+              <button id="chat-jump-latest" class="chat-jump-latest tooltip tooltip-top" type="button" aria-label="" data-i18n-aria="Jump to latest" data-tip="" data-i18n-tip="Jump to latest" aria-controls="chat-thread" hidden>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5"/></svg>
+              </button>
+            </div>
+            <nav id="chat-minimap" class="chat-minimap hidden" aria-label="" data-i18n-aria="Your messages">
+              <button id="chat-minimap-toggle" data-i18n-aria="Collapse your messages" type="button" class="chat-minimap-heading" aria-expanded="true" aria-controls="chat-minimap-list" aria-label="" title="">
+                <span class="chat-minimap-symbol" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h2m4 0h8M3 10h2m4 0h6M3 16h2m4 0h8"/></svg></span>
+                <span class="chat-minimap-title" data-i18n="Your messages"></span>
+                <span id="chat-minimap-count" class="chat-minimap-count" aria-hidden="true"></span>
+                <svg class="chat-minimap-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+              </button>
+              <ol id="chat-minimap-list" class="chat-minimap-list"></ol>
+            </nav>
+          </div>
+          <div class="chat-composer shrink-0">
+            <section id="chat-queue" class="chat-queue hidden" aria-labelledby="chat-queue-label">
+              <div class="chat-queue-heading">
+                <span id="chat-queue-label" aria-live="polite"></span>
+                <button id="chat-queue-pause" class="chat-queue-button chat-queue-pause" type="button" aria-pressed="false"><span class="chat-queue-icon chat-queue-icon--pause" aria-hidden="true"></span></button>
+              </div>
+              <div id="chat-queue-list" class="chat-queue-list" role="list"></div>
+            </section>
+            <div id="chat-offline" class="chat-offline" role="alert" aria-atomic="true" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3l18 18M2 8a16 16 0 0 1 4-2.5M10.5 4.3A16 16 0 0 1 22 8M5.5 12a10 10 0 0 1 5-2.3M16 10.5a10 10 0 0 1 2.5 1.5M9 16a5 5 0 0 1 6 0M12 20h.01"/>
+              </svg>
+              <span data-i18n="No Internet connection."></span>
+            </div>
+            <div class="chat-composer-box">
+              <div class="chat-composer-collapse-controls">
+                <span id="chat-composer-title" class="chat-composer-title" dir="auto"></span>
+                <button id="chat-composer-collapse" class="chat-composer-collapse" type="button" aria-label="" data-i18n-aria="Collapse message input" title="" aria-expanded="true" aria-controls="chat-input"><span class="chat-composer-collapse-icon" aria-hidden="true"></span></button>
+                <button id="chat-composer-restore" class="chat-composer-restore" type="button" aria-label="" data-i18n-aria="Show message input" title="" aria-expanded="false" aria-controls="chat-input" hidden><span class="chat-composer-collapse-icon" aria-hidden="true"></span><span data-composer-restore-label data-i18n="Show message input"></span></button>
+              </div>
+              <div id="chat-queue-edit" class="chat-queue-edit hidden">
+                <span id="chat-queue-edit-label" role="status"></span>
+                <button id="chat-queue-edit-cancel" class="chat-queue-button" type="button"><span class="home-icon-close" aria-hidden="true"></span></button>
+              </div>
+              <div id="chat-tasks" class="chat-tasks hidden">
+                <div id="chat-tasks-list" class="chat-tasks-list" role="list" aria-label="" data-i18n-aria="Tasks"></div>
+                <!-- Trash icon from https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+                <button id="chat-tasks-clear" class="chat-tasks-clear tooltip tooltip-left" type="button" aria-label="" data-i18n-aria="Clear completed tasks" data-tip="" data-i18n-tip="Clear completed tasks" disabled><span class="chat-tasks-clear-icon" aria-hidden="true"></span></button>
+              </div>
+              <div id="chat-quotes" class="chat-composer-quotes hidden"></div>
+              <div class="chat-composer-context">
+                <div id="chat-attachments" class="chat-attachments hidden"></div>
+                <div id="chat-kb-context" class="chat-kb-context hidden" role="group" aria-labelledby="chat-kb-label">
+                  <div class="chat-kb-heading">
+                    <span id="chat-kb-label" data-i18n="Knowledge Base"></span>
+                    <span id="chat-kb-count" class="chat-kb-count"></span>
+                  </div>
+                  <div id="chat-kb-list" class="chat-kb-list" role="list"></div>
+                </div>
+              </div>
+              <div id="chat-subagents" class="chat-subagents hidden"></div>
+              <p id="chat-dictation-status" class="chat-dictation-status hidden" role="status" aria-live="polite"></p>
+              <div class="chat-input-wrap">
+              <div id="chat-input-highlights" class="chat-input-highlights" aria-hidden="true"><div class="chat-input-mirror"></div></div>
+              <div id="chat-typing-hints" class="chat-typing-hints" aria-hidden="true" hidden></div>
+              <textarea
+                id="chat-input"
+                class="chat-input"
+                rows="1"
+                aria-label=""
+                data-i18n-aria="Chat"
+                placeholder=""
+                data-i18n-placeholder="Message or / to passthrough commands or drag and drop attachments here or @ to tag"
+                autocomplete="off"
+                spellcheck="true"
+                aria-autocomplete="list"
+                aria-controls="chat-mention-list"
+              ></textarea>
+              <button
+                type="button"
+                id="chat-scheduled-badge"
+                class="chat-scheduled-badge hidden hover-relief"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="chat-scheduled-list"
+                aria-label=""
+                data-i18n-aria="Scheduled messages"
+              >
+                <!-- Calendar icon from https://img.icons8.com/ios/100/calendar.png -->
+                <span class="chat-scheduled-badge-icon" aria-hidden="true"></span>
+                <span id="chat-scheduled-count">0</span>
+              </button>
+              <div id="chat-scheduled-list" class="chat-provider-menu chat-scheduled-list hidden" popover="manual" role="dialog" tabindex="-1" aria-label="" data-i18n-aria="Scheduled messages"></div>
+              </div>
+              <div id="chat-mention-menu" class="chat-mention-menu hidden">
+                <div class="chat-mention-heading" data-i18n="Attachments"></div>
+                <div id="chat-mention-list" class="chat-mention-list" role="listbox" data-i18n-aria="Attachments" aria-label=""></div>
+              </div>
+              <div id="chat-slash-menu" class="chat-mention-menu chat-slash-menu hidden">
+                <div class="chat-mention-heading" data-i18n="Commands"></div>
+                <div id="chat-slash-list" class="chat-mention-list" role="listbox" data-i18n-aria="Commands" aria-label=""></div>
+              </div>
+              <div class="chat-file-drop" aria-hidden="true">
+                <span data-i18n="Drop here your attachments"></span>
+              </div>
+              <div class="chat-composer-bar">
+                <button
+                  type="button"
+                  id="chat-attach"
+                  class="chat-action chat-attach"
+                  aria-label=""
+                  data-i18n-aria="Attach"
+                >
+                  <span class="chat-attach-icon" aria-hidden="true"></span>
+                </button>
+                <div class="chat-controls">
+                  <div class="chat-provider-control">
+                    <button
+                      type="button"
+                      id="chat-provider-button"
+                      class="chat-provider-button"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                      aria-controls="chat-provider-menu"
+                      aria-label=""
+                      data-i18n-aria="Model settings"
+                      title=""
+                    >
+                      <span class="chat-provider-badge" aria-hidden="true">
+                        <span id="chat-provider-symbol"><span class="chat-provider-icon"></span></span>
+                        <span class="connector-light" data-status="unknown"></span>
+                      </span>
+                      <span id="chat-provider-label" class="sr-only" data-i18n="Provider"></span>
+                    </button>
+                    <div id="chat-provider-menu" class="chat-provider-menu hidden" role="dialog" popover="manual" tabindex="-1" aria-label="" data-i18n-aria="Model settings">
+                      <div class="chat-provider-menu-header">
+                        <span data-i18n="Model settings"></span>
+                        <button id="chat-provider-close" class="chat-provider-close" type="button" aria-label="" data-i18n-aria="Close"><span class="home-icon-close" aria-hidden="true"></span></button>
+                      </div>
+                      <p class="chat-provider-menu-label" data-i18n="Provider"></p>
+                      <div id="chat-provider-list" class="chat-provider-list"></div>
+                      <p id="chat-provider-empty" class="mt-2 hidden text-sm text-base-content/60" data-i18n="No connected providers."></p>
+                      <div id="chat-llm-options" class="chat-llm-options hidden">
+                        <label class="chat-model-control" for="chat-model">
+                          <span class="chat-control-label" data-i18n="Model"></span>
+                          <select id="chat-model" class="chat-model"></select>
+                        </label>
+                        <div id="chat-effort-wrap" class="chat-effort-control hidden">
+                          <label class="chat-effort-label" for="chat-effort">
+                            <span data-i18n="Effort"></span>
+                            <span id="chat-effort-value"></span>
+                          </label>
+                          <input id="chat-effort" type="range" min="0" max="0" step="1" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chat-context-tools">
+                  <button
+                    type="button"
+                    id="chat-kb-add"
+                    class="tooltip tooltip-top inline-flex items-center justify-center text-base-content"
+                    aria-label=""
+                    data-i18n-aria="Knowledge Base"
+                    data-i18n-tip="Knowledge Base"
+                    data-tip=""
+                  >
+                    <span class="agent-kb-add-icon hover-relief" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" disabled id="chat-context-usage" class="chat-context-usage tooltip tooltip-top" aria-label="" data-i18n-aria="Context" data-i18n-tip="Provider context · read-only" data-tip="">
+                    <span class="chat-context-ring" aria-hidden="true"></span>
+                    <span class="chat-context-details">
+                      <span class="chat-control-label" data-i18n="Context"></span>
+                      <span id="chat-context-count" class="chat-context-count">— / —</span>
+                    </span>
+                  </button>
+                  <!-- Icons8 iOS Summary List: https://img.icons8.com/ios/100/summary-list.png -->
+                  <button id="chat-YAAM-compact" class="chat-YAAM-compact tooltip tooltip-top" type="button" aria-label="" data-i18n-aria="Summarize YAAM history" data-i18n-tip="Summarize YAAM history" data-tip="">
+                    <span class="chat-YAAM-compact-icon" aria-hidden="true"></span>
+                  </button>
+                  <!-- Icons8 robot icon, shared with agent tools. -->
+                  <button id="chat-subagent-archive" class="chat-action chat-subagent-archive-button" type="button" aria-haspopup="dialog" aria-label="" data-i18n-aria="Subagent archive" title="">
+                    <span class="chat-subagent-archive-icon" aria-hidden="true"></span>
+                  </button>
+                  <button id="chat-permission-button" class="chat-permission-control" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-permission-menu" aria-label="" data-i18n-aria="Permissions">
+                    <span id="chat-permission-label" class="chat-permission-label" data-i18n="Permissions"></span>
+                    <span class="chat-permission-chevron" aria-hidden="true">⌃</span>
+                  </button>
+                  <!-- Microphone icon from https://img.icons8.com/ios/100/microphone.png -->
+                  <button
+                    type="button"
+                    id="chat-mic"
+                    class="chat-mic tooltip tooltip-top"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="chat-mic-menu"
+                    aria-label=""
+                    data-i18n-aria="Microphone"
+                    data-i18n-tip="Microphone"
+                    data-tip=""
+                  >
+                    <span class="chat-mic-icon hover-relief" aria-hidden="true"></span>
+                  </button>
+                  <div id="chat-mic-menu" class="chat-provider-menu chat-mic-menu hidden" popover="manual" role="dialog" aria-label="" data-i18n-aria="Microphone">
+                    <div class="chat-provider-menu-header">
+                      <span data-i18n="Choose a microphone"></span>
+                      <button id="chat-mic-close" class="chat-provider-close" type="button" aria-label="" data-i18n-aria="Close"><span class="home-icon-close" aria-hidden="true"></span></button>
+                    </div>
+                    <label class="chat-permission-field" for="chat-mic-device">
+                      <span data-i18n="Microphone"></span>
+                      <select id="chat-mic-device" class="chat-permission-mode"></select>
+                    </label>
+                    <label class="chat-permission-field" for="chat-mic-language">
+                      <span data-i18n="Spoken language"></span>
+                      <select id="chat-mic-language" class="chat-permission-mode">
+                        <option value="auto" data-i18n="Detect language automatically"></option>
+                        <option value="it" data-i18n="Italian"></option>
+                        <option value="en" data-i18n="English"></option>
+                      </select>
+                    </label>
+                    <p class="chat-permission-description" data-i18n="Maximum recording duration: 5 minutes."></p>
+                    <p class="chat-permission-description" data-i18n="The first transcription may take longer while the speech model downloads."></p>
+                    <div id="chat-mic-level" class="chat-mic-level hidden" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="" data-i18n-aria="Microphone level">
+                      <div class="chat-mic-level-track" aria-hidden="true">
+                        <div id="chat-mic-level-fill" class="chat-mic-level-fill"></div>
+                      </div>
+                    </div>
+                    <p id="chat-mic-empty" class="chat-permission-description hidden" data-i18n="No microphones found."></p>
+                    <div class="chat-mic-actions">
+                      <button id="chat-mic-cancel" type="button" class="hover-relief font-medium" data-i18n="Cancel"></button>
+                      <button id="chat-mic-confirm" type="button" class="hover-relief font-medium" data-i18n="Confirm"></button>
+                    </div>
+                  </div>
+                  <div id="chat-permission-menu" class="chat-provider-menu chat-permission-menu hidden" popover="manual" role="dialog" aria-label="" data-i18n-aria="Permissions">
+                    <div class="chat-provider-menu-header">
+                      <span data-i18n="Permissions"></span>
+                      <button id="chat-permission-close" class="chat-provider-close" type="button" aria-label="" data-i18n-aria="Close"><span class="home-icon-close" aria-hidden="true"></span></button>
+                    </div>
+                    <div class="chat-permission-field">
+                      <label for="chat-permission-mode" data-i18n="Approval mode"></label>
+                      <select id="chat-permission-mode" class="chat-permission-mode"></select>
+                      <details hidden><summary class="chat-permission-mode"></summary><ul></ul></details>
+                    </div>
+                    <p id="chat-permission-description" class="chat-permission-description"></p>
+                    <div id="chat-permission-execution-wrap" class="chat-permission-field hidden">
+                      <label for="chat-permission-execution" data-i18n="Execution mode"></label>
+                      <select id="chat-permission-execution" class="chat-permission-mode"></select>
+                      <details hidden><summary class="chat-permission-mode"></summary><ul></ul></details>
+                    </div>
+                    <p id="chat-permission-execution-description" class="chat-permission-description hidden"></p>
+                    <div id="chat-permission-sandbox-wrap" class="chat-permission-field hidden">
+                      <label for="chat-permission-sandbox" data-i18n="Sandbox"></label>
+                      <select id="chat-permission-sandbox" class="chat-permission-mode"></select>
+                      <details hidden><summary class="chat-permission-mode"></summary><ul></ul></details>
+                    </div>
+                    <p id="chat-permission-sandbox-description" class="chat-permission-description hidden"></p>
+                    <div id="chat-permission-reviewer-wrap" class="chat-permission-field hidden">
+                      <label for="chat-permission-reviewer" data-i18n="Approval reviewer"></label>
+                      <select id="chat-permission-reviewer" class="chat-permission-mode"></select>
+                      <details hidden><summary class="chat-permission-mode"></summary><ul></ul></details>
+                    </div>
+                    <p id="chat-permission-reviewer-description" class="chat-permission-description hidden"></p>
+                    <section id="chat-access" class="chat-access" aria-labelledby="chat-access-title">
+                      <p id="chat-access-title" class="chat-access-title" data-i18n="Chat access"></p>
+                      <p class="chat-permission-description" data-i18n="Besides its own folder, this chat may use these paths. Each one stays until you remove it."></p>
+                      <ul id="chat-access-list" class="chat-access-list"></ul>
+                      <p id="chat-access-empty" class="chat-permission-description hidden" data-i18n="No other access: this chat uses only its own folder."></p>
+                      <p id="chat-access-error" class="chat-permission-description chat-access-error hidden" data-i18n="Could not update the chat's access."></p>
+                    </section>
+                  </div>
+                </div>
+                <div class="chat-submit-actions">
+                  <button id="chat-enqueue" class="chat-action chat-enqueue hidden" type="button"><span class="chat-send-icon" aria-hidden="true"></span></button>
+                  <div class="chat-send-stack">
+                  <button
+                    type="button"
+                    id="chat-schedule-button"
+                    class="chat-action chat-schedule tooltip tooltip-top"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    aria-controls="chat-schedule-menu"
+                    aria-label=""
+                    data-i18n-aria="Schedule send"
+                    data-i18n-tip="Schedule send"
+                    data-tip=""
+                  >
+                    <!-- Clock icon from https://img.icons8.com/ios/100/clock.png -->
+                    <span class="chat-schedule-icon" aria-hidden="true"></span>
+                  </button>
+                  <span id="chat-broadcast-count" class="chat-broadcast-count" hidden aria-hidden="true">0</span>
+                  <button
+                    type="button"
+                    id="chat-send" data-i18n-aria="Send"
+                    class="chat-action chat-send"
+                    aria-label=""
+                  >
+                    <span class="chat-send-icon" aria-hidden="true"></span>
+                  </button>
+                  <div id="chat-schedule-menu" class="chat-provider-menu chat-schedule-menu hidden" popover="manual" role="dialog" tabindex="-1" aria-label="" data-i18n-aria="Schedule send">
+                    <div class="chat-provider-menu-header">
+                      <span data-i18n="Schedule send"></span>
+                      <button id="chat-schedule-close" class="chat-provider-close" type="button" aria-label="" data-i18n-aria="Close"><span class="home-icon-close" aria-hidden="true"></span></button>
+                    </div>
+                    <label class="chat-permission-field" for="chat-schedule-when">
+                      <span data-i18n="Date and time"></span>
+                      <input id="chat-schedule-when" class="chat-schedule-when" type="datetime-local" step="60" />
+                    </label>
+                    <div class="chat-mic-actions">
+                      <button id="chat-schedule-cancel" type="button" class="hover-relief font-medium" data-i18n="Cancel"></button>
+                      <button id="chat-schedule-confirm" type="button" class="hover-relief font-medium" data-i18n="Confirm"></button>
+                    </div>
+                  </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-composer-hint">
+              <span id="chat-context-status" class="chat-context-status hidden" role="status"></span>
+              <span aria-hidden="true"><kbd>↵</kbd> <span id="chat-submit-hint" data-i18n="Send"></span></span>
+            </div>
+          </div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <div id="chat-history-divider" class="sidebar-divider" role="separator"></div>
+      <aside
+        id="chat-history" data-section-owner="chat"
+        class="chat-history h-full shrink-0 flex flex-col bg-base-200"
+      >
+        <button
+          type="button"
+          id="chat-history-expand" data-i18n-aria="History"
+          class="chat-history-expand"
+          aria-label=""
+          aria-controls="chat-history-content"
+        >
+          <span class="chat-history-icon" aria-hidden="true"></span>
+        </button>
+        <div id="chat-history-content" class="chat-history-content flex h-full min-h-0 flex-col px-4 pb-4 pt-6">
+          <div class="chat-history-head flex items-center gap-2">
+            <span class="chat-history-icon" aria-hidden="true"></span>
+            <h2 class="chat-history-label font-medium" data-i18n="History"></h2>
+            <output id="chat-history-running-count" class="chat-history-running-count"
+              aria-label="" data-i18n-aria="Chats responding" title="">0</output>
+            <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold tabular-nums">
+              <span aria-hidden="true">/</span>
+              <output id="chat-history-total-count" aria-label="" data-i18n-aria="Total chats" title="">0</output>
+            </span>
+            <div class="chat-history-actions ml-auto flex items-center gap-0.5">
+            <button
+              type="button"
+              id="chat-history-delete-selected"
+              class="chat-history-select hover-relief"
+              aria-label=""
+              data-i18n-aria="Delete selected chats"
+              title=""
+              hidden
+              disabled
+            >
+              <!-- Icons8: https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+              <span class="chat-history-delete-icon" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              id="chat-history-select"
+              class="chat-history-select hover-relief"
+              aria-pressed="false"
+              aria-label=""
+              data-i18n-aria="Select chats"
+            >
+              <span class="chat-history-select-icon" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              id="chat-new"
+              class="chat-history-select hover-relief"
+              aria-label=""
+              data-i18n-aria="New chat"
+              title=""
+            >
+              <span class="chat-new-icon" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              id="chat-new-folder"
+              class="chat-history-select hover-relief"
+              aria-label=""
+              data-i18n-aria="New folder"
+              title=""
+            >
+              <!-- Icons8 iOS add folder: https://img.icons8.com/ios/50/add-folder.png -->
+              <span class="chat-new-folder-icon" aria-hidden="true"></span>
+            </button>
+            </div>
+          </div>
+          <div class="chat-history-search" role="search">
+            <!-- Icons8 iOS search: https://img.icons8.com/ios/100/search.png -->
+            <span class="kb-skills-search-icon" aria-hidden="true"></span>
+            <input id="chat-history-search-input" type="search" maxlength="1000" autocomplete="off" spellcheck="false"
+              placeholder="" aria-label=""
+              data-i18n-placeholder="Search all chats" data-i18n-aria="Search all chats" aria-controls="chat-history-list">
+            <button id="chat-history-search-clear" type="button" class="hover-relief" hidden
+              aria-label="" data-i18n-aria="Clear search" title="">
+              <span class="chat-search-close-icon" aria-hidden="true"></span>
+            </button>
+            <button id="chat-history-search-ignore-case" type="button" class="chat-history-search-case hover-relief"
+              aria-label="" data-i18n-aria="Ignore case" title="" aria-pressed="false">
+              <span class="chat-history-search-case-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p
+            id="chat-history-empty"
+            class="mt-6 text-sm text-base-content/60"
+            data-i18n="No chats yet."
+          ></p>
+          <div id="chat-history-list" class="mt-4 min-h-0 flex-1 overflow-y-auto"></div>
+          <div id="chat-history-search-status" class="chat-history-search-status" role="status" aria-live="polite" hidden>
+            <span id="chat-history-search-spinner" class="loading loading-spinner loading-xs" aria-hidden="true" hidden></span>
+            <span id="chat-history-search-status-text"></span>
+          </div>
+        </div>
+      </aside>
+      <div id="code-explorer-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="code-explorer" data-section-owner="code"
+        class="chat-history code-explorer hidden h-full shrink-0 flex flex-col bg-base-200"
+      >
+        <button
+          type="button"
+          id="code-explorer-expand" data-i18n-aria="Files"
+          class="chat-history-expand"
+          aria-label=""
+          aria-controls="code-explorer-content"
+        >
+          <span class="code-icon" aria-hidden="true"></span>
+        </button>
+        <div id="code-explorer-content" class="chat-history-content flex h-full min-h-0 flex-col px-4 pb-4 pt-6">
+          <div id="code-files" class="code-files flex min-h-0 flex-1 flex-col">
+          <div class="chat-history-head flex items-center gap-2">
+            <span class="code-icon" aria-hidden="true"></span>
+            <h2 class="chat-history-label font-medium" data-i18n="Files"></h2>
+            <div class="chat-history-actions ml-auto flex items-center gap-0.5">
+              <!-- Icons8 iOS: add-file, add-folder, refresh, collapse (https://img.icons8.com/ios/50/<name>.png) -->
+              <button type="button" id="code-new-file" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="New file" title="">
+                <span class="code-action-icon code-action-new-file" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="code-new-folder" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="New folder" title="">
+                <span class="code-action-icon code-action-new-folder" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="code-new-terminal" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="New terminal" title="" aria-haspopup="menu">
+                <!-- Console icon from https://img.icons8.com/ios/50/console.png -->
+                <span class="code-action-icon code-action-terminal" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="code-refresh" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="Refresh" title="">
+                <span class="code-action-icon code-action-refresh" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="code-collapse-all" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="Collapse all folders" title="">
+                <span class="code-action-icon code-action-collapse" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <p id="code-explorer-empty" class="mt-6 hidden text-sm text-base-content/60" data-i18n="The codebase folder is empty."></p>
+          <p id="code-explorer-error" class="mt-6 hidden text-sm text-error" role="alert"></p>
+          <div id="code-explorer-scroll" class="code-explorer-scroll mt-4 min-h-0 flex-1 overflow-y-auto">
+            <div id="code-explorer-list" class="kb-explorer code-explorer-list" role="tree" aria-label="" data-i18n-aria="Files"></div>
+          </div>
+          </div>
+          <div id="code-git-divider" class="code-git-divider" role="separator" aria-orientation="horizontal" aria-label="" data-i18n-aria="Git"></div>
+          <section id="code-git" class="code-git flex min-h-0 flex-col" aria-label="" data-i18n-aria="Git">
+            <div class="code-git-head flex items-center gap-2">
+              <button type="button" id="code-git-toggle" class="code-git-toggle" aria-expanded="true" aria-controls="code-git-body" title="Git">
+                <span class="code-action-icon code-action-expand code-git-chevron" aria-hidden="true"></span>
+                <!-- Git icon from https://img.icons8.com/ios/50/git.png -->
+                <span class="code-git-icon" aria-hidden="true"></span>
+                <span class="chat-history-label font-medium" data-i18n="Git"></span>
+              </button>
+              <button type="button" id="code-git-branch" class="code-git-branch-badge hidden" aria-haspopup="menu" title="">
+                <span class="code-git-mini-icon code-git-mini-branch" aria-hidden="true"></span>
+                <span id="code-git-branch-name" class="code-git-branch-name"></span>
+                <span id="code-git-branch-sync" class="code-git-sync"></span>
+              </button>
+              <div class="chat-history-actions ml-auto flex items-center gap-0.5">
+                <button type="button" id="code-git-refresh" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="Refresh" title="">
+                  <span class="code-action-icon code-action-refresh" aria-hidden="true"></span>
+                </button>
+                <!-- More icon from https://img.icons8.com/ios/50/more.png -->
+                <button type="button" id="code-git-more" class="chat-history-select hover-relief" aria-label="" data-i18n-aria="More actions" title="" aria-haspopup="menu">
+                  <span class="code-action-icon code-action-more" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+            <div id="code-git-body" class="code-git-body min-h-0 flex-1 overflow-y-auto"></div>
+          </section>
+        </div>
+      </aside>
+      <div id="kb-editor-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="kb-editor" data-section-owner="kb"
+        class="kb-editor hidden h-full shrink-0 flex flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="kb-row-icon kb-row-icon-file" aria-hidden="true"></span>
+            <span id="kb-editor-title" class="min-w-0 truncate">Markdown</span>
+            <button
+              type="button"
+              id="kb-editor-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <div class="kb-editor-modes" role="group" aria-label="" data-i18n-aria="Markdown">
+            <button id="kb-editor-mode-preview" type="button" aria-pressed="true"><span class="menu-icon-preview" aria-hidden="true"></span><span data-i18n="View Markdown"></span></button>
+            <button id="kb-editor-mode-edit" type="button" aria-pressed="false"><span class="menu-icon-edit" aria-hidden="true"></span><span data-i18n="Edit"></span></button>
+          </div>
+          <div id="kb-editor-preview" class="kb-markdown-preview markdown-body" tabindex="0" role="region" aria-label="" data-i18n-aria="Preview"></div>
+          <textarea
+            id="kb-editor-text"
+            class="textarea textarea-bordered mt-4 min-h-0 w-full flex-1 font-mono text-sm hidden"
+            spellcheck="false"
+            aria-label="" data-i18n-aria="Edit"
+          ></textarea>
+          <div id="kb-editor-actions" class="mt-4 flex flex-col items-center hidden">
+            <button
+              type="button"
+              id="kb-editor-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="kb-editor-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="agent-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="agent-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <!-- Wrench icon from https://img.icons8.com/ios/100/wrench.png -->
+            <span class="agent-settings-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="agent-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="agent-settings-name" data-i18n="Agent name"></label>
+          <input
+            id="agent-settings-name"
+            type="text"
+            maxlength="50"
+            class="input input-bordered mt-2 h-10 w-full shrink-0"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p id="agent-settings-error" class="mt-2 hidden w-full text-sm text-error"></p>
+          <label class="mt-4 text-sm font-medium" id="agent-role-heading" data-i18n="Role"></label>
+          <div id="agent-role-picker" class="relative mt-2">
+            <button
+              type="button"
+              id="agent-role-button"
+              class="agent-role-button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="agent-role-heading"
+            >
+              <span id="agent-role-light" class="role-light" data-role="Unassigned"></span>
+              <span id="agent-role-label" data-i18n="Unassigned"></span>
+            </button>
+            <div id="agent-role-menu" class="agent-role-menu hidden" role="listbox"></div>
+          </div>
+          <div id="agent-role-custom" class="agent-role-fields hidden">
+            <label for="agent-role-value" data-i18n="Custom role"></label>
+            <input id="agent-role-value" type="text" class="input input-bordered w-full" autocomplete="off" spellcheck="false" />
+            <p class="text-xs text-base-content/60" data-i18n="Enter a role of up to 50 characters. Output references are not allowed."></p>
+            <label for="agent-role-color" data-i18n="Role color"></label>
+            <input id="agent-role-color" type="color" value="#38bdf8" class="agent-role-color-picker" />
+          </div>
+          <div id="agent-role-dynamic" class="agent-role-fields hidden">
+            <label for="agent-role-text-source" data-i18n="Role output"></label>
+            <select id="agent-role-text-source" class="select select-bordered output-source-select w-full"></select>
+            <label for="agent-role-color-source" data-i18n="Color output"></label>
+            <select id="agent-role-color-source" class="select select-bordered output-source-select w-full"></select>
+            <p class="text-xs text-base-content/60" data-i18n="Choose Text and Color outputs. The canvas updates when this agent runs."></p>
+          </div>
+          <p id="agent-role-error" class="mt-2 hidden w-full text-sm text-error" role="status"></p>
+          <label class="mt-4 text-sm font-medium" for="agent-provider" data-i18n="Provider"></label>
+          <select id="agent-provider" class="select select-bordered mt-2 w-full"></select>
+          <p id="agent-provider-hint" class="mt-2 hidden text-sm text-base-content/60"></p>
+          <div id="agent-llm-options" class="mt-6 hidden">
+            <label class="text-sm font-medium" for="agent-model" data-i18n="Model"></label>
+            <select id="agent-model" class="select select-bordered mt-2 w-full"></select>
+            <p id="agent-model-status" class="mt-2 hidden text-sm text-error"></p>
+            <div id="agent-effort-wrap" class="mt-4 hidden">
+              <label class="flex items-center justify-between text-sm font-medium" for="agent-effort">
+                <span data-i18n="Effort"></span>
+                <span id="agent-effort-value"></span>
+              </label>
+              <input
+                id="agent-effort"
+                type="range"
+                min="0"
+                max="0"
+                step="1"
+                class="mt-2 w-full"
+              />
+            </div>
+          </div>
+          <div id="agent-llm-dynamic" class="agent-role-fields hidden">
+            <label for="agent-provider-source" data-i18n="Provider output"></label>
+            <select id="agent-provider-source" class="select select-bordered output-source-select w-full font-mono text-sm"></select>
+            <label for="agent-model-source" data-i18n="Model output"></label>
+            <select id="agent-model-source" class="select select-bordered output-source-select w-full font-mono text-sm"></select>
+            <label for="agent-effort-source" data-i18n="Effort output"></label>
+            <select id="agent-effort-source" class="select select-bordered output-source-select w-full font-mono text-sm"></select>
+            <p class="text-xs text-base-content/60" data-i18n="Choose Text outputs executed before this agent."></p>
+            <p id="agent-llm-dynamic-error" class="hidden w-full text-sm text-error" role="status"></p>
+          </div>
+          <label class="mt-4 text-sm font-medium" for="agent-include-name" data-i18n="Include name"></label>
+          <select
+            id="agent-include-name"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <label class="mt-4 text-sm font-medium" for="agent-include-role" data-i18n="Include role"></label>
+          <select
+            id="agent-include-role"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <label class="mt-4 text-sm font-medium" for="agent-preamble" data-i18n="Preamble"></label>
+          <div class="out-ref-field mt-2">
+            <div class="out-ref-backdrop" aria-hidden="true"></div>
+            <textarea
+              id="agent-preamble"
+              class="textarea textarea-bordered min-h-24 w-full"
+              autocomplete="off"
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <label class="mt-4 text-sm font-medium" for="agent-timeout" data-i18n="Timeout"></label>
+          <select
+            id="agent-timeout"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p class="mt-2 text-sm text-base-content/60" data-i18n="0 disables the timeout."></p>
+          <div class="mt-4 flex items-center justify-between gap-3">
+            <span class="text-sm font-medium" data-i18n="Knowledge Base"></span>
+            <button
+              type="button"
+              id="agent-kb-add"
+              class="tooltip tooltip-bottom hover-relief inline-flex items-center justify-center text-base-content"
+              aria-label=""
+              data-i18n-aria="Add"
+              data-i18n-tip="Add"
+              data-tip=""
+            >
+              <!-- Plus icon from https://img.icons8.com/ios/50/plus-math.png -->
+              <span class="agent-kb-add-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div id="agent-kb-list" class="mt-2 flex flex-col gap-1"></div>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="agent-output-ref" class="agent-output-ref mt-2 font-mono text-sm"></p>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="agent-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="agent-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="shell-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="shell-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-shell-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="shell-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="shell-kind" data-i18n="Shell type"></label>
+          <select id="shell-kind" class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"></select>
+          <label class="mt-4 text-sm font-medium" for="shell-command" data-i18n="Command"></label>
+          <select id="shell-command" class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"></select>
+          <label class="mt-4 text-sm font-medium" for="shell-timeout" data-i18n="Timeout"></label>
+          <select
+            id="shell-timeout"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p class="mt-2 text-sm text-base-content/60" data-i18n="0 disables the timeout."></p>
+          <p id="shell-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="shell-output-ref-stdout" class="shell-output-ref mt-2 font-mono text-sm"></p>
+            <p id="shell-output-ref-stderr" class="shell-output-ref mt-1 font-mono text-sm"></p>
+            <p id="shell-output-ref-exitcode" class="shell-output-ref mt-1 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use these tags in other modules to insert this shell's output."
+            ></p>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="shell-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="shell-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="text-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="text-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-text-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="text-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="text-settings-text" data-i18n="Text"></label>
+          <div class="out-ref-field mt-2 flex-1">
+            <div class="out-ref-backdrop" aria-hidden="true"></div>
+            <textarea
+              id="text-settings-text"
+              class="textarea textarea-bordered min-h-32 w-full"
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <p id="text-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="text-output-ref" class="text-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use this tag in other modules to insert this text."
+            ></p>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="text-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="text-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="write-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="write-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-write-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="write-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="write-settings-path" data-i18n="Path"></label>
+          <div class="mt-2 flex items-center gap-2">
+            <select
+              id="write-settings-path"
+              class="output-source-select select select-bordered min-w-0 flex-1 font-mono text-sm"
+            ></select>
+            <button
+              type="button"
+              id="write-settings-browse"
+              class="hover-relief shrink-0 text-base-content"
+              aria-label=""
+              data-i18n-aria="Choose path"
+            >
+              <span class="write-browse-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <label class="mt-4 text-sm font-medium" for="write-settings-source" data-i18n="Output to write"></label>
+          <select
+            id="write-settings-source"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p id="write-settings-error" class="mt-2 hidden text-sm text-error" role="status"></p>
+          <p
+            class="mt-2 mb-8 text-sm text-base-content/60"
+            data-i18n="The selected output will be written to the path."
+          ></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="write-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="write-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="print-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="print-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-print-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="print-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-4 text-sm font-medium" for="print-settings-source" data-i18n="Output to print"></label>
+          <select
+            id="print-settings-source"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p id="print-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <p
+            class="mt-2 mb-8 text-sm text-base-content/60"
+            data-i18n="Show the selected output in a window with an OK button."
+          ></p>
+          <label class="text-sm font-medium" for="print-settings-async" data-i18n="Async print"></label>
+          <select
+            id="print-settings-async"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p
+            class="mt-2 mb-8 text-sm text-base-content/60"
+            data-i18n="When true, continue the workflow without waiting for OK."
+          ></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="print-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="print-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="open-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="open-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-open-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="open-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="open-settings-path" data-i18n="Path"></label>
+          <div class="mt-2 flex items-center gap-2">
+            <select
+              id="open-settings-path"
+              class="output-source-select select select-bordered min-w-0 flex-1 font-mono text-sm"
+            ></select>
+            <button
+              type="button"
+              id="open-settings-browse"
+              class="hover-relief shrink-0 text-base-content"
+              aria-label=""
+              data-i18n-aria="Choose path"
+            >
+              <span class="write-browse-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="open-output-ref-path" class="open-output-ref mt-2 font-mono text-sm"></p>
+            <p id="open-output-ref-stream" class="open-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use these tags in other modules to insert this file's path or bytes."
+            ></p>
+          </div>
+          <p id="open-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="open-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="open-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="evaluate-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="evaluate-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-evaluate-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="evaluate-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="evaluate-settings-type" data-i18n="Value type"></label>
+          <select id="evaluate-settings-type" class="select select-bordered mt-2 w-full">
+            <option value="number" data-i18n="Number"></option>
+            <option value="text" data-i18n="Text"></option>
+            <option value="boolean" data-i18n="Boolean"></option>
+            <option value="color" data-i18n="Color"></option>
+          </select>
+          <div class="evaluate-expr-row mt-4">
+            <div class="min-w-0">
+              <label class="text-sm font-medium" for="evaluate-settings-left" data-i18n="Left value"></label>
+              <select
+                id="evaluate-settings-left"
+                class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+              ></select>
+            </div>
+            <div class="min-w-0">
+              <label class="text-sm font-medium" for="evaluate-settings-operator" data-i18n="Operator"></label>
+              <select
+                id="evaluate-settings-operator"
+                class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+              ></select>
+            </div>
+            <div class="min-w-0">
+              <label class="text-sm font-medium" for="evaluate-settings-right" data-i18n="Right value"></label>
+              <select
+                id="evaluate-settings-right"
+                class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+              ></select>
+            </div>
+          </div>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="evaluate-output-ref" class="text-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use this tag in other modules to insert this result."
+            ></p>
+          </div>
+          <p id="evaluate-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="evaluate-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="evaluate-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="compute-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside id="compute-settings" class="agent-settings hidden h-full shrink-0 flex-col bg-base-200">
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-compute-icon" aria-hidden="true"></span>
+            <span data-i18n="Compute expression"></span>
+            <button type="button" id="compute-settings-close" class="hover-relief ml-auto text-base-content" aria-label="" data-i18n-aria="Close"><span class="agent-settings-close-icon" aria-hidden="true"></span></button>
+          </h2>
+          <label class="mt-4 text-sm font-medium" for="compute-settings-left" data-i18n="Left value"></label>
+          <select id="compute-settings-left" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+          <label class="mt-4 text-sm font-medium" for="compute-settings-operator" data-i18n="Operator"></label>
+          <select id="compute-settings-operator" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+          <label class="mt-4 text-sm font-medium" for="compute-settings-right" data-i18n="Right value"></label>
+          <select id="compute-settings-right" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+          <p id="compute-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="compute-output-ref" class="number-output-ref mt-2 font-mono text-sm"></p>
+            <p class="mt-2 text-sm text-base-content/60" data-i18n="Use this tag in other modules to insert this result."></p>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button type="button" id="compute-settings-save" class="hover-relief font-medium" data-i18n="Save" disabled></button>
+            <p id="compute-settings-saved" class="save-feedback mt-2 text-sm text-success" data-i18n="Saved." aria-live="polite"></p>
+          </div>
+        </div>
+      </aside>
+      <div id="number-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="number-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-number-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="number-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="number-settings-value" data-i18n="Number"></label>
+          <div class="out-ref-field mt-2">
+            <div class="out-ref-backdrop" aria-hidden="true"></div>
+            <input
+              id="number-settings-value"
+              type="text"
+              class="input input-bordered w-full font-mono text-sm"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <p id="number-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="number-output-ref" class="number-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use this tag in other modules to insert this number."
+            ></p>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="number-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="number-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="boolean-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="boolean-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-boolean-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="boolean-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="boolean-settings-value" data-i18n="Boolean"></label>
+          <div class="out-ref-field mt-2">
+            <div class="out-ref-backdrop" aria-hidden="true"></div>
+            <input
+              id="boolean-settings-value"
+              type="text"
+              class="input input-bordered w-full font-mono text-sm"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <p id="boolean-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="boolean-output-ref" class="boolean-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use this tag in other modules to insert this boolean."
+            ></p>
+            <div id="boolean-conversion-rules" class="mt-4 space-y-2 text-xs leading-relaxed text-base-content/70">
+              <p class="font-medium text-base-content" data-i18n="Conversion rules"></p>
+              <p data-i18n="Output references are replaced before checking the input."></p>
+              <p>
+                <span class="font-medium" data-i18n="True"></span>:
+                <code class="font-mono" data-i18n-code>y, Y, yes, YES, Yes, t, T, true, TRUE, True</code>
+              </p>
+              <p>
+                <span class="font-medium" data-i18n="False"></span>:
+                <code class="font-mono" data-i18n-code>n, N, no, NO, No, f, F, false, FALSE, False</code>
+              </p>
+              <p data-i18n="Only these exact variants are accepted. Any other value, including empty input or extra spaces, causes an execution error."></p>
+            </div>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="boolean-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="boolean-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="color-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="color-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-color-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="color-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="color-settings-value" data-i18n="Color"></label>
+          <div class="out-ref-field mt-2">
+            <div class="out-ref-backdrop" aria-hidden="true"></div>
+            <input
+              id="color-settings-value"
+              type="text"
+              class="input input-bordered w-full font-mono text-sm"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <label class="color-settings-picker-wrap mt-2 is-unknown">
+            <span class="color-settings-picker-swatch" aria-hidden="true"></span>
+            <input
+              id="color-settings-picker"
+              type="color"
+              class="color-settings-picker"
+              value="#000000"
+              aria-label=""
+              data-i18n-aria="Choose color"
+            />
+          </label>
+          <p id="color-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-4 mb-8">
+            <span class="text-sm font-medium" data-i18n="Output reference"></span>
+            <p id="color-output-ref" class="color-output-ref mt-2 font-mono text-sm"></p>
+            <p
+              class="mt-2 text-sm text-base-content/60"
+              data-i18n="Use this tag in other modules to insert this color."
+            ></p>
+            <div id="color-conversion-rules" class="mt-4 space-y-2 text-xs leading-relaxed text-base-content/70">
+              <p class="font-medium text-base-content" data-i18n="Conversion rules"></p>
+              <p data-i18n="Output references are replaced before checking the input."></p>
+              <p data-i18n="RGB: rgb(r, g, b), with integer channels from 0 to 255. Spaces are optional."></p>
+              <p data-i18n="Hex: #RGB, #RGBA, #RRGGBB or #RRGGBBAA (case-insensitive)."></p>
+              <p data-i18n="Color notation is case-insensitive. Surrounding spaces are allowed. Any other value, including empty input, causes an execution error."></p>
+              <p data-i18n="The output preserves the original text after replacing output references."></p>
+            </div>
+          </div>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="color-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="color-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="parallel-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="parallel-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span id="parallel-settings-icon" class="agent-parallel-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="parallel-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="parallel-settings-ways" data-i18n="Number of ways"></label>
+          <input
+            id="parallel-settings-ways"
+            type="number"
+            min="2"
+            max="32"
+            step="1"
+            class="input input-bordered mt-2 w-full"
+          />
+          <p id="parallel-settings-error" class="mt-2 hidden text-sm text-error"></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="parallel-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="parallel-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+      <div id="if-settings-divider" class="sidebar-divider hidden" role="separator"></div>
+      <aside
+        id="if-settings"
+        class="agent-settings hidden h-full shrink-0 flex-col bg-base-200"
+      >
+        <div class="flex h-full min-h-0 flex-col overflow-y-auto px-5 pb-6 pt-6">
+          <h2 class="flex items-center gap-3 font-medium">
+            <span class="agent-if-icon" aria-hidden="true"></span>
+            <span data-i18n="Settings"></span>
+            <button
+              type="button"
+              id="if-settings-close"
+              class="hover-relief ml-auto text-base-content"
+              aria-label=""
+              data-i18n-aria="Close"
+            >
+              <!-- Close icon from https://img.icons8.com/ios/50/delete-sign--v1.png -->
+              <span class="agent-settings-close-icon" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <label class="mt-6 text-sm font-medium" for="if-settings-source" data-i18n="Condition"></label>
+          <select
+            id="if-settings-source"
+            class="output-source-select select select-bordered mt-2 w-full font-mono text-sm"
+          ></select>
+          <p id="if-settings-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+          <div class="mt-auto flex flex-col items-center">
+            <button
+              type="button"
+              id="if-settings-save"
+              class="hover-relief font-medium"
+              data-i18n="Save"
+            ></button>
+            <p
+              id="if-settings-saved"
+              class="save-feedback mt-2 text-sm text-success"
+              data-i18n="Saved."
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="workflow-menu" class="workflow-menu hidden" role="menu">
+      <div class="workflow-submenu-wrap" id="add-menu-wrap">
+        <button
+          type="button"
+          id="add-menu-open"
+          aria-haspopup="menu"
+          aria-controls="add-submenu"
+          aria-expanded="false"
+        >
+          <span data-i18n="Add"></span>
+          <span class="menu-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="add-submenu" class="workflow-menu workflow-submenu hidden" role="menu">
+          <button type="button" id="add-llm-agent">
+            <!-- Bot icon from https://img.icons8.com/ios/50/bot.png -->
+            <span class="menu-icon-bot" aria-hidden="true"></span>
+            <span data-i18n="LLM Agent"></span>
+          </button>
+          <button type="button" id="add-shell">
+            <!-- Console icon from https://img.icons8.com/fluency-systems-regular/48/console.png -->
+            <span class="menu-icon-shell" aria-hidden="true"></span>
+            <span data-i18n="Shell"></span>
+          </button>
+          <div class="workflow-submenu-wrap" id="data-menu-wrap">
+            <button type="button" id="data-menu-button" aria-haspopup="menu"
+              aria-controls="data-submenu" aria-expanded="false">
+              <span data-i18n="Data"></span>
+              <span class="menu-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="data-submenu" class="workflow-menu workflow-submenu hidden"
+              role="menu" aria-labelledby="data-menu-button">
+              <button type="button" id="add-text">
+                <!-- Generic text icon from https://img.icons8.com/ios/50/generic-text.png -->
+                <span class="menu-icon-text" aria-hidden="true"></span>
+                <span data-i18n="Text"></span>
+              </button>
+              <button type="button" id="add-number">
+                <!-- 42 in iOS-style outline, used as currentColor mask -->
+                <span class="menu-icon-number" aria-hidden="true"></span>
+                <span data-i18n="Number"></span>
+              </button>
+              <button type="button" id="add-boolean">
+                <!-- Toggle icon from Icons8, used as currentColor mask -->
+                <span class="menu-icon-boolean" aria-hidden="true"></span>
+                <span data-i18n="Boolean"></span>
+              </button>
+              <button type="button" id="add-color">
+                <!-- Paint icon from https://img.icons8.com/ios-filled/50/paint.png -->
+                <span class="menu-icon-color" aria-hidden="true"></span>
+                <span data-i18n="Color"></span>
+              </button>
+            </div>
+          </div>
+          <div class="workflow-submenu-wrap" id="files-menu-wrap">
+            <button type="button" id="files-menu-button" aria-haspopup="menu"
+              aria-controls="files-submenu" aria-expanded="false">
+              <span data-i18n="Files"></span>
+              <span class="menu-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="files-submenu" class="workflow-menu workflow-submenu hidden"
+              role="menu" aria-labelledby="files-menu-button">
+              <button type="button" id="add-write">
+                <!-- Save icon from https://img.icons8.com/ios/50/save--v1.png -->
+                <span class="menu-icon-write" aria-hidden="true"></span>
+                <span data-i18n="Write file"></span>
+              </button>
+              <button type="button" id="add-open">
+                <!-- Open folder icon from https://img.icons8.com/ios/50/opened-folder.png -->
+                <span class="menu-icon-open" aria-hidden="true"></span>
+                <span data-i18n="Open file"></span>
+              </button>
+            </div>
+          </div>
+          <div class="workflow-submenu-wrap" id="actions-menu-wrap">
+            <button type="button" id="actions-menu-button" aria-haspopup="menu"
+              aria-controls="actions-submenu" aria-expanded="false">
+              <span data-i18n="Actions"></span>
+              <span class="menu-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="actions-submenu" class="workflow-menu workflow-submenu hidden"
+              role="menu" aria-labelledby="actions-menu-button">
+              <button type="button" id="add-print">
+                <!-- Icon from https://img.icons8.com/ios/100/monitor.png -->
+                <span class="menu-icon-print" aria-hidden="true"></span>
+                <span data-i18n="Print"></span>
+              </button>
+              <button type="button" id="add-compute">
+                <!-- Calculator icon from https://img.icons8.com/ios/100/calculator.png -->
+                <span class="menu-icon-compute" aria-hidden="true"></span>
+                <span data-i18n="Compute expression"></span>
+              </button>
+            </div>
+          </div>
+          <button type="button" id="add-evaluate">
+            <!-- Formula icon from https://img.icons8.com/ios/50/formula-fx.png -->
+            <span class="menu-icon-evaluate" aria-hidden="true"></span>
+            <span data-i18n="Evaluate Expression"></span>
+          </button>
+          <div class="workflow-submenu-wrap" id="flow-control-menu-wrap">
+            <button type="button" id="flow-control-menu-button" aria-haspopup="menu"
+              aria-controls="flow-control-submenu" aria-expanded="false">
+              <span data-i18n="Flow control"></span>
+              <span class="menu-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="flow-control-submenu" class="workflow-menu workflow-submenu hidden"
+              role="menu" aria-labelledby="flow-control-menu-button">
+              <button type="button" id="add-start-point">
+                <span class="menu-icon-start" aria-hidden="true"></span>
+                <span data-i18n="Start Point"></span>
+              </button>
+              <button type="button" id="add-stop-point">
+                <span class="menu-icon-stop" aria-hidden="true"></span>
+                <span data-i18n="Stop Point"></span>
+              </button>
+              <button type="button" id="add-parallel">
+                <!-- Split icon from https://img.icons8.com/ios/50/split.png -->
+                <span class="menu-icon-parallel" aria-hidden="true"></span>
+                <span data-i18n="Parallel"></span>
+              </button>
+              <button type="button" id="add-merge">
+                <!-- Merge icon derived from https://img.icons8.com/ios/50/split.png -->
+                <span class="menu-icon-merge" aria-hidden="true"></span>
+                <span data-i18n="Merge"></span>
+              </button>
+              <button type="button" id="add-if">
+                <span class="menu-icon-if" aria-hidden="true"></span>
+                <span data-i18n="If"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="paste-agents" disabled>
+        <!-- Paste icon from https://img.icons8.com/ios-filled/50/paste.png -->
+        <span class="menu-icon-paste" aria-hidden="true"></span>
+        <span data-i18n="Paste"></span>
+      </button>
+    </div>
+
+    <div id="selection-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" id="copy-selection">
+        <!-- Copy icon from https://img.icons8.com/material-outlined/24/copy.png -->
+        <span class="menu-icon-copy" aria-hidden="true"></span>
+        <span data-i18n="Copy"></span>
+      </button>
+      <button type="button" id="delete-selection" class="text-error">
+        <!-- Trash icon from https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+    </div>
+
+    <div id="chat-history-menu" class="workflow-menu hidden" role="menu" aria-label="" data-i18n-aria="History">
+      <button type="button" data-history-action="create">
+        <span class="chat-new-folder-icon" aria-hidden="true"></span>
+        <span data-i18n="New folder"></span>
+      </button>
+      <button type="button" data-history-action="pin">
+        <span class="chat-history-pin-icon" aria-hidden="true"></span>
+        <span data-i18n="Pin"></span>
+      </button>
+      <button type="button" data-history-action="rename">
+        <span class="menu-icon-rename" aria-hidden="true"></span>
+        <span data-i18n="Rename"></span>
+      </button>
+      <button type="button" data-history-action="delete" class="text-error">
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+    </div>
+
+    <div id="kb-folder-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" id="kb-file-view" class="hidden">
+        <span class="menu-icon-preview" aria-hidden="true"></span>
+        <span data-i18n="View Markdown"></span>
+      </button>
+      <button type="button" id="kb-file-edit" class="hidden">
+        <span class="menu-icon-edit" aria-hidden="true"></span>
+        <span data-i18n="Edit"></span>
+      </button>
+      <button type="button" id="kb-file-open" class="hidden">
+        <span class="menu-icon-preview" aria-hidden="true"></span>
+        <span data-i18n="Open"></span>
+      </button>
+      <button type="button" id="kb-folder-rename">
+        <!-- Rename icon from https://img.icons8.com/ios/50/rename.png -->
+        <span class="menu-icon-rename" aria-hidden="true"></span>
+        <span data-i18n="Rename"></span>
+      </button>
+      <button type="button" id="kb-folder-delete" class="text-error">
+        <!-- Trash icon from https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+    </div>
+
+    <div id="code-explorer-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" data-code-action="open">
+        <span class="code-action-icon code-action-open" aria-hidden="true"></span>
+        <span data-i18n="Open"></span>
+      </button>
+      <button type="button" data-code-action="open-side">
+        <span class="code-action-icon code-action-open-side" aria-hidden="true"></span>
+        <span data-i18n="Open to the side"></span>
+      </button>
+      <button type="button" data-code-action="new-file">
+        <span class="code-action-icon code-action-new-file" aria-hidden="true"></span>
+        <span data-i18n="New file"></span>
+      </button>
+      <button type="button" data-code-action="new-folder">
+        <span class="code-action-icon code-action-new-folder" aria-hidden="true"></span>
+        <span data-i18n="New folder"></span>
+      </button>
+      <button type="button" data-code-action="cut">
+        <!-- Cut icon from https://img.icons8.com/ios/50/cut.png -->
+        <span class="code-action-icon code-action-cut" aria-hidden="true"></span>
+        <span data-i18n="Cut"></span>
+      </button>
+      <button type="button" data-code-action="copy">
+        <span class="menu-icon-copy" aria-hidden="true"></span>
+        <span data-i18n="Copy"></span>
+      </button>
+      <button type="button" data-code-action="paste">
+        <span class="menu-icon-paste" aria-hidden="true"></span>
+        <span data-i18n="Paste"></span>
+      </button>
+      <button type="button" data-code-action="copy-path">
+        <!-- Copy link icon from https://img.icons8.com/ios/50/copy-link.png -->
+        <span class="code-action-icon code-action-copy-path" aria-hidden="true"></span>
+        <span data-i18n="Copy path"></span>
+      </button>
+      <button type="button" data-code-action="copy-relative-path">
+        <span class="code-action-icon code-action-copy-path" aria-hidden="true"></span>
+        <span data-i18n="Copy relative path"></span>
+      </button>
+      <button type="button" data-code-action="reveal">
+        <span class="code-action-icon code-action-reveal" aria-hidden="true"></span>
+        <span data-i18n="Show in file manager"></span>
+      </button>
+      <button type="button" data-code-action="rename">
+        <span class="menu-icon-rename" aria-hidden="true"></span>
+        <span data-i18n="Rename"></span>
+      </button>
+      <button type="button" data-code-action="delete" class="text-error">
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+    </div>
+
+    <div id="code-editor-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" data-code-action="cut">
+        <span class="code-action-icon code-action-cut" aria-hidden="true"></span>
+        <span data-i18n="Cut"></span>
+      </button>
+      <button type="button" data-code-action="copy">
+        <span class="menu-icon-copy" aria-hidden="true"></span>
+        <span data-i18n="Copy"></span>
+      </button>
+      <button type="button" data-code-action="paste">
+        <span class="menu-icon-paste" aria-hidden="true"></span>
+        <span data-i18n="Paste"></span>
+      </button>
+      <button type="button" data-code-action="select-all">
+        <span class="canvas-tool-icon canvas-tool-select code-menu-icon" aria-hidden="true"></span>
+        <span data-i18n="Select All"></span>
+      </button>
+      <button type="button" data-code-action="find">
+        <span class="kb-skills-search-icon" aria-hidden="true"></span>
+        <span data-i18n="Find"></span>
+      </button>
+      <button type="button" data-code-action="replace">
+        <!-- Replace icon from https://img.icons8.com/ios/50/replace.png -->
+        <span class="code-action-icon code-action-replace" aria-hidden="true"></span>
+        <span data-i18n="Replace"></span>
+      </button>
+      <button type="button" data-code-action="save">
+        <span class="menu-icon-write" aria-hidden="true"></span>
+        <span data-i18n="Save"></span>
+      </button>
+    </div>
+
+    <div id="code-shell-menu" class="workflow-menu code-shell-menu hidden" role="menu" aria-label="" data-i18n-aria="Choose a shell">
+      <p class="code-shell-menu-title" data-i18n="Choose a shell"></p>
+      <div id="code-shell-menu-items"></div>
+    </div>
+
+    <div id="code-terminal-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" data-code-action="copy">
+        <span class="menu-icon-copy" aria-hidden="true"></span>
+        <span data-i18n="Copy"></span>
+      </button>
+      <button type="button" data-code-action="paste">
+        <span class="menu-icon-paste" aria-hidden="true"></span>
+        <span data-i18n="Paste"></span>
+      </button>
+      <button type="button" data-code-action="select-all">
+        <span class="canvas-tool-icon canvas-tool-select code-menu-icon" aria-hidden="true"></span>
+        <span data-i18n="Select All"></span>
+      </button>
+      <button type="button" data-code-action="clear">
+        <!-- Eraser icon from https://img.icons8.com/ios/50/eraser.png -->
+        <span class="code-action-icon code-action-eraser code-menu-icon" aria-hidden="true"></span>
+        <span data-i18n="Clear terminal"></span>
+      </button>
+      <button type="button" data-code-action="close-terminal" class="text-error">
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Close terminal"></span>
+      </button>
+    </div>
+
+    <div id="code-git-menu" class="workflow-menu code-git-menu hidden" role="menu"></div>
+
+    <div id="edge-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" id="delete-edge" class="text-error">
+        <!-- Trash icon from https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+    </div>
+
+    <div id="agent-menu" class="workflow-menu hidden" role="menu">
+      <button type="button" id="copy-llm-agent">
+        <!-- Copy icon from https://img.icons8.com/material-outlined/24/copy.png -->
+        <span class="menu-icon-copy" aria-hidden="true"></span>
+        <span data-i18n="Copy"></span>
+      </button>
+      <button type="button" id="delete-llm-agent" class="text-error">
+        <!-- Trash icon from https://img.icons8.com/fluency-systems-filled/48/trash.png -->
+        <span class="menu-icon-trash" aria-hidden="true"></span>
+        <span data-i18n="Delete"></span>
+      </button>
+      <button type="button" id="agent-settings-open">
+        <!-- Wrench icon from https://img.icons8.com/ios/100/wrench.png -->
+        <span class="menu-icon-wrench" aria-hidden="true"></span>
+        <span data-i18n="Settings"></span>
+      </button>
+      <button type="button" id="agent-test-execution">
+        <!-- Play icon from https://img.icons8.com/ios/50/play--v1.png -->
+        <span class="menu-icon-play" aria-hidden="true"></span>
+        <span data-i18n="Test Execution"></span>
+      </button>
+    </div>
+
+    <dialog id="connection-chat-dialog" class="modal" aria-labelledby="connection-chat-title">
+      <form class="modal-box">
+        <h2 id="connection-chat-title" class="text-lg font-semibold" data-i18n="Connect a chat"></h2>
+        <label id="connection-chat-label" for="connection-chat" class="mt-4 block text-sm font-medium" data-i18n="Share the remote desktop with"></label>
+        <button type="button" id="connection-chat" class="select select-bordered mt-2 w-full"
+          popovertarget="connection-chat-menu" aria-haspopup="dialog" aria-labelledby="connection-chat-label connection-chat" disabled></button>
+        <div id="connection-chat-menu" popover="auto" role="dialog" data-i18n-aria="Choose a chat" aria-label="">
+          <input type="search" class="input input-bordered w-full" autocomplete="off" spellcheck="false" autofocus
+            aria-controls="connection-chat-options" aria-label="" data-i18n-aria="Search by @ID"
+            placeholder="" data-i18n-placeholder="Search by @ID">
+          <div id="connection-chat-options"></div>
+          <p role="status" hidden data-i18n="No matching chats."></p>
+        </div>
+        <div class="modal-action">
+          <button type="button" class="btn" data-connection-cancel data-i18n="Cancel"></button>
+          <button type="submit" class="btn btn-primary" disabled data-i18n="Continue"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="chat-rdp" aria-labelledby="chat-rdp-title">
+      <header>
+        <h2 id="chat-rdp-title" data-i18n="Remote desktop"></h2>
+        <div class="rdp-window-actions">
+          <button type="button" class="btn btn-sm" data-rdp-disconnect hidden data-i18n="Disconnect"></button>
+          <button type="button" class="btn btn-sm" data-rdp-close data-i18n="Close"></button>
+        </div>
+      </header>
+      <p data-rdp-chat></p>
+      <p role="status" aria-live="polite"><span data-i18n="Status:"></span> <span data-rdp-status></span></p>
+      <p data-rdp-activity role="status" aria-live="polite" hidden data-i18n="Model using remote desktop"></p>
+      <form data-rdp-form autocomplete="off" spellcheck="false" hidden>
+        <p data-rdp-invite hidden data-i18n="The model requested this form. Connect to share the remote desktop with this chat."></p>
+        <label><span data-i18n="Host"></span><input name="host" class="input" required autocomplete="off"></label>
+        <label><span data-i18n="Port"></span><input name="port" class="input" type="number" value="3389" min="1" max="65535" required></label>
+        <label><span data-i18n="Username"></span><input name="username" class="input" required autocomplete="off"></label>
+        <label><span data-i18n="Password"></span><input name="password" class="input" type="password" required autocomplete="off"></label>
+        <label><span data-i18n="Domain (optional)"></span><input name="domain" class="input" autocomplete="off"></label>
+        <label><span data-i18n="Certificate SHA-256 (optional)"></span>
+          <input name="certificateSha256" class="input" autocomplete="off" spellcheck="false"
+            pattern="[0-9a-fA-F]{64}|([0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2}"
+            title=""
+            data-i18n-title="Enter the 64 hexadecimal digits of the certificate's SHA-256 fingerprint."></label>
+        <label class="rdp-remember"><input name="remember" type="checkbox"><span data-i18n="Allow this chat to reconnect automatically"></span></label>
+        <button type="submit" class="btn btn-primary" data-i18n="Connect"></button>
+        <button type="button" class="btn btn-sm" data-rdp-forget hidden data-i18n="Forget saved connection"></button>
+      </form>
+      <img data-rdp-screen hidden tabindex="0" draggable="false" alt="" data-i18n-alt="Remote desktop screen"
+        aria-describedby="chat-rdp-help">
+      <p id="chat-rdp-help" hidden data-i18n="Click the screen to control it. Press F8 to return to the controls."></p>
+    </dialog>
+    <dialog id="execution-dialog" class="modal">
+      <div class="modal-box max-w-3xl">
+        <h3 class="text-lg font-semibold" data-i18n="Test Execution"></h3>
+        <p id="execution-status" class="mt-2 text-sm text-base-content/70"></p>
+        <div
+          id="execution-output"
+          class="execution-output markdown-body mt-4 overflow-auto text-sm"
+        ></div>
+        <div id="execution-shell" class="execution-shell mt-4 hidden">
+          <p class="text-sm font-medium" data-i18n="stdout - (output)"></p>
+          <pre id="execution-stdout" class="execution-stream mt-4"></pre>
+          <p class="mt-4 text-sm font-medium" data-i18n="stderr - (error)"></p>
+          <pre id="execution-stderr" class="execution-stream mt-4"></pre>
+          <p class="mt-4 text-sm font-medium" data-i18n="Return code"></p>
+          <pre id="execution-code" class="execution-stream execution-code mt-4"></pre>
+        </div>
+        <div class="modal-action">
+          <button
+            type="button"
+            id="execution-close"
+            class="hover-relief font-medium"
+            data-i18n="Close"
+          ></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="kb-pick-dialog" class="modal">
+      <div class="modal-box max-w-xl">
+        <h3 class="text-lg font-semibold" data-i18n="Knowledge Base"></h3>
+        <label class="mt-4 flex items-center gap-2 text-sm font-medium">
+          <input id="kb-pick-all" type="checkbox" class="checkbox checkbox-sm" />
+          <span data-i18n="Select all"></span>
+        </label>
+        <p
+          id="kb-pick-empty"
+          class="mt-4 hidden text-sm text-base-content/60"
+          data-i18n="The knowledge base is empty."
+        ></p>
+        <div id="kb-pick-list" class="kb-explorer mt-4 max-h-72 overflow-y-auto" role="list"></div>
+        <div class="modal-action gap-6">
+          <button type="button" id="kb-pick-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="kb-pick-confirm" class="hover-relief font-medium" data-i18n="Add"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="chat-image-preview" class="modal" aria-labelledby="chat-image-preview-title">
+      <div class="modal-box chat-image-preview-box">
+        <div class="chat-image-preview-heading">
+          <h2 id="chat-image-preview-title"></h2>
+          <button id="chat-image-preview-close" type="button" class="chat-action" aria-label="" data-i18n-aria="Close">
+            <span class="home-icon-close" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="chat-image-preview-stage">
+          <img id="chat-image-preview-image" alt="" draggable="false" hidden />
+          <p id="chat-image-preview-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="runs-dialog" class="modal">
+      <div class="modal-box runs-dialog-box">
+        <h3 class="text-lg font-semibold" data-i18n="Executions"></h3>
+        <p id="runs-empty" class="mt-4 text-sm text-base-content/60" data-i18n="No executions."></p>
+        <div id="runs-list" class="runs-list"></div>
+        <div class="modal-action gap-6">
+          <button type="button" id="runs-dialog-clear" class="hover-relief font-medium" data-i18n="Clean"></button>
+          <button type="button" id="runs-dialog-close" class="hover-relief font-medium" data-i18n="Close"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="run-error-dialog" class="modal" aria-labelledby="run-error-title">
+      <div class="modal-box run-error-dialog-box">
+        <h3 id="run-error-title" class="text-lg font-semibold" data-i18n="Failure details"></h3>
+        <div class="run-error-meta">
+          <span class="text-xs text-base-content/60" data-i18n="Execution ID"></span>
+          <code id="run-error-id"></code>
+        </div>
+        <pre id="run-error-content" class="run-error-content" tabindex="0" role="region"
+          aria-label="" data-i18n-aria="Failure details"></pre>
+        <div class="modal-action">
+          <button type="button" id="run-error-close" class="hover-relief font-medium"
+            data-i18n="Close" autofocus></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="run-dialog" class="modal">
+      <div class="modal-box">
+        <h3 class="text-lg font-semibold" data-i18n="Run workflow"></h3>
+        <label class="mt-4 block text-sm font-medium" for="run-id-input" data-i18n="Execution ID"></label>
+        <input
+          id="run-id-input"
+          type="text"
+          maxlength="50"
+          class="input input-bordered mt-2 w-full"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p id="run-id-error" class="mt-2 hidden text-sm text-error"></p>
+        <label class="mt-4 block text-sm font-medium" for="run-color-input" data-i18n="Label color"></label>
+        <input
+          id="run-color-input"
+          type="color"
+          value="#808080"
+          class="run-color-input mt-2"
+        />
+        <label class="mt-4 block text-sm font-medium" for="run-start-input" data-i18n="Start time"></label>
+        <div class="run-start-row mt-2">
+          <input
+            id="run-start-input"
+            type="datetime-local"
+            step="1"
+            class="input input-bordered run-start-input w-full"
+            autocomplete="off"
+          />
+          <button type="button" id="run-start-clear" class="hover-relief text-sm font-medium" data-i18n="Clear"></button>
+        </div>
+        <p class="mt-2 text-xs text-base-content/60" data-i18n="Leave empty to start immediately."></p>
+        <p id="run-start-error" class="mt-2 hidden text-sm text-error"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="run-dialog-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="run-dialog-confirm" class="hover-relief font-medium" data-i18n="Confirm"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="compute-create-dialog" class="modal" aria-labelledby="compute-create-title">
+      <div class="modal-box compute-create-box">
+        <h3 id="compute-create-title" class="flex items-center gap-3 text-lg font-semibold"><span class="agent-compute-icon" aria-hidden="true"></span><span data-i18n="Compute expression"></span></h3>
+        <label class="mt-4 block text-sm font-medium" for="compute-create-connection" data-i18n="Insert into connection"></label>
+        <select id="compute-create-connection" class="select select-bordered mt-2 w-full text-sm" disabled></select>
+        <div class="flex flex-col">
+          <label class="mt-4 text-sm font-medium" for="compute-create-left" data-i18n="Left value"></label>
+          <select id="compute-create-left" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+          <label class="mt-4 text-sm font-medium" for="compute-create-operator" data-i18n="Operator"></label>
+          <select id="compute-create-operator" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+          <label class="mt-4 text-sm font-medium" for="compute-create-right" data-i18n="Right value"></label>
+          <select id="compute-create-right" class="select select-bordered mt-2 w-full font-mono text-sm output-source-select" disabled></select>
+        </div>
+        <p id="compute-create-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="compute-create-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="compute-create-confirm" class="hover-relief font-medium" data-i18n="Create" disabled></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button data-i18n="Close"></button></form>
+    </dialog>
+
+    <dialog id="print-create-dialog" class="modal" aria-labelledby="print-create-title">
+      <div class="modal-box">
+        <h3 id="print-create-title" class="flex items-center gap-3 text-lg font-semibold">
+          <span class="agent-print-icon" aria-hidden="true"></span><span data-i18n="Print"></span>
+        </h3>
+        <label class="mt-4 block text-sm font-medium" for="print-create-source" data-i18n="Output to print"></label>
+        <select id="print-create-source" class="output-source-select select select-bordered mt-2 w-full font-mono text-sm" disabled></select>
+        <p class="mt-2 text-sm text-base-content/60" data-i18n="Show the selected output in a window with an OK button."></p>
+        <label class="mt-4 block text-sm font-medium" for="print-create-async" data-i18n="Async print"></label>
+        <select id="print-create-async" class="output-source-select select select-bordered mt-2 w-full font-mono text-sm" disabled></select>
+        <p class="mt-2 text-sm text-base-content/60" data-i18n="When true, continue the workflow without waiting for OK."></p>
+        <p id="print-create-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="print-create-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="print-create-confirm" class="hover-relief font-medium" data-i18n="Create" disabled></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button data-i18n="Close"></button></form>
+    </dialog>
+
+    <dialog id="parallel-ways-dialog" class="modal">
+      <div class="modal-box">
+        <h3 id="parallel-ways-title" class="text-lg font-semibold" data-i18n="Parallel"></h3>
+        <label class="mt-4 block text-sm font-medium" for="parallel-ways-input" data-i18n="Number of ways"></label>
+        <input
+          id="parallel-ways-input"
+          type="number"
+          min="2"
+          max="32"
+          step="1"
+          value="2"
+          class="input input-bordered mt-2 w-full"
+        />
+        <p id="parallel-ways-error" class="mt-2 hidden text-sm text-error"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="parallel-ways-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="parallel-ways-confirm" class="hover-relief font-medium" data-i18n="Create"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="kb-type-dialog" class="modal">
+      <div class="modal-box">
+        <h3 class="text-lg font-semibold" data-i18n="Type"></h3>
+        <div class="kb-type-grid mt-6">
+          <button type="button" id="kb-type-folder" class="kb-type-tile hover-relief">
+            <span class="kb-row-icon kb-row-icon-folder kb-type-icon" aria-hidden="true"></span>
+            <span data-i18n="Folder"></span>
+          </button>
+          <button type="button" id="kb-type-markdown" class="kb-type-tile hover-relief">
+            <span class="kb-row-icon kb-row-icon-file kb-type-icon" aria-hidden="true"></span>
+            <span data-i18n="Markdown"></span>
+          </button>
+          <button type="button" id="kb-type-import" class="kb-type-tile hover-relief">
+            <!-- Import icon from https://img.icons8.com/ios/50/import.png -->
+            <span class="kb-row-icon kb-row-icon-import kb-type-icon" aria-hidden="true"></span>
+            <span data-i18n="Import files"></span>
+          </button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <template id="code-pane-template">
+      <section class="chat-pane code-pane" role="region">
+        <header class="chat-pane-header code-pane-header">
+          <span class="kb-row-icon code-file-icon" aria-hidden="true"></span>
+          <span class="chat-pane-title code-pane-title"></span>
+          <span class="code-pane-folder"></span>
+          <span class="code-pane-dirty" role="img" aria-label="" data-i18n-aria="Unsaved changes" hidden></span>
+          <!-- Icons8 iOS, using the bundled play.png and settings.png assets. -->
+          <button class="code-runner-button code-python-run" type="button" aria-label="" data-i18n-aria="Run Python file" title="" hidden><span class="code-action-icon code-action-play" aria-hidden="true"></span></button>
+          <button class="code-runner-button code-python-settings" type="button" aria-label="" data-i18n-aria="Python interpreter settings" title="" hidden><span class="code-action-icon code-action-settings" aria-hidden="true"></span></button>
+          <button class="code-runner-button code-node-run" type="button" aria-label="" data-i18n-aria="Run JavaScript file" title="" hidden><span class="code-action-icon code-action-play" aria-hidden="true"></span></button>
+          <button class="code-runner-button code-node-settings" type="button" aria-label="" data-i18n-aria="Node.js interpreter settings" title="" hidden><span class="code-action-icon code-action-settings" aria-hidden="true"></span></button>
+          <button class="code-runner-button code-c-run" type="button" aria-label="" data-i18n-aria="Compile and run C file" title="" hidden><span class="code-action-icon code-action-play" aria-hidden="true"></span></button>
+          <button class="code-runner-button code-c-settings" type="button" aria-label="" data-i18n-aria="C compiler settings" title="" hidden><span class="code-action-icon code-action-settings" aria-hidden="true"></span></button>
+          <button class="chat-pane-close" type="button" aria-label="" data-i18n-aria="Close panel" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+        </header>
+        <div class="code-find" role="search" aria-label="" data-i18n-aria="Find" hidden>
+          <button class="chat-search-button code-find-toggle" type="button" aria-expanded="false" aria-label="" data-i18n-aria="Toggle replace" title=""><span class="code-action-icon code-action-expand" aria-hidden="true"></span></button>
+          <div class="code-find-rows">
+            <div class="chat-search code-find-row">
+              <input class="chat-search-input code-find-input" type="search" aria-label="" data-i18n-aria="Find" placeholder="" data-i18n-placeholder="Find" autocomplete="off" spellcheck="false">
+              <button class="chat-search-button code-find-option" type="button" data-find-option="matchCase" aria-pressed="false" aria-label="" data-i18n-aria="Match case" title="">Aa</button>
+              <button class="chat-search-button code-find-option" type="button" data-find-option="wholeWord" aria-pressed="false" aria-label="" data-i18n-aria="Match whole word" title=""><u>ab</u></button>
+              <button class="chat-search-button code-find-option" type="button" data-find-option="regex" aria-pressed="false" aria-label="" data-i18n-aria="Use regular expression" title="">.*</button>
+              <span class="chat-search-count code-find-count" role="status" aria-live="polite">0 / 0</span>
+              <!-- Icons8 iOS: collapse-arrow, expand-arrow (https://img.icons8.com/ios/50/<name>.png) -->
+              <button class="chat-search-button code-find-prev" type="button" aria-label="" data-i18n-aria="Previous match" title=""><span class="code-action-icon code-action-up" aria-hidden="true"></span></button>
+              <button class="chat-search-button code-find-next" type="button" aria-label="" data-i18n-aria="Next match" title=""><span class="code-action-icon code-action-expand" aria-hidden="true"></span></button>
+              <button class="chat-search-button code-find-close" type="button" aria-label="" data-i18n-aria="Close search" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+            </div>
+            <div class="chat-search code-find-row code-replace-row" hidden>
+              <input class="chat-search-input code-replace-input" type="text" aria-label="" data-i18n-aria="Replace" placeholder="" data-i18n-placeholder="Replace" autocomplete="off" spellcheck="false">
+              <button class="chat-search-button code-replace-one" type="button" aria-label="" data-i18n-aria="Replace" title=""><span class="code-action-icon code-action-replace" aria-hidden="true"></span></button>
+              <button class="code-replace-all hover-relief" type="button" data-i18n="Replace all"></button>
+            </div>
+          </div>
+        </div>
+        <div class="code-pane-body">
+          <div class="code-editor-host"></div>
+          <p class="code-pane-status" role="status" hidden></p>
+        </div>
+      </section>
+    </template>
+
+    <template id="code-terminal-pane-template">
+      <section class="chat-pane code-pane code-terminal-pane" role="region" aria-label="" data-i18n-aria="Terminal">
+        <header class="chat-pane-header code-pane-header code-terminal-header">
+          <span class="code-terminal-icon" aria-hidden="true"></span>
+          <div class="code-terminal-tabs" role="tablist" aria-label="" data-i18n-aria="Terminals"></div>
+          <button class="chat-pane-close code-terminal-add" type="button" aria-label="" data-i18n-aria="New terminal" title="" aria-haspopup="menu"><span class="code-action-icon code-action-plus" aria-hidden="true"></span></button>
+          <button class="chat-pane-close" type="button" aria-label="" data-i18n-aria="Close panel" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+        </header>
+        <div class="code-pane-body code-terminal-body"></div>
+      </section>
+    </template>
+
+    <template id="code-diff-pane-template">
+      <section class="chat-pane code-pane code-diff-pane" role="region">
+        <header class="chat-pane-header code-pane-header">
+          <!-- Compare icon from https://img.icons8.com/ios/50/compare-git.png -->
+          <span class="code-git-mini-icon code-git-mini-diff" aria-hidden="true"></span>
+          <span class="chat-pane-title code-pane-title"></span>
+          <span class="code-pane-folder"></span>
+          <button class="chat-pane-close" type="button" aria-label="" data-i18n-aria="Close panel" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+        </header>
+        <div class="code-pane-body">
+          <div class="code-editor-host"></div>
+          <p class="code-pane-status" role="status" hidden></p>
+        </div>
+      </section>
+    </template>
+
+    <template id="code-python-settings-template">
+      <dialog class="notebook-settings code-python-settings-dialog" aria-label="" data-i18n-aria="Python interpreter settings">
+        <form>
+          <h2 data-i18n="Python interpreter settings"></h2>
+          <label><span data-i18n="Python interpreter path"></span><input name="executable" aria-label="" data-i18n-aria="Python interpreter path" placeholder="" data-i18n-placeholder="Absolute path to executable" autocomplete="off" spellcheck="false" required></label>
+          <button type="button" class="notebook-button hover-relief" data-python-action="browse" data-i18n="Browse…"></button>
+          <p class="notebook-settings-hint" data-i18n="Used for Python files in this project. Run saves the file and opens an interactive terminal in its folder."></p>
+          <p class="notebook-error" role="alert"></p>
+          <div class="notebook-settings-actions">
+            <button type="button" class="notebook-button hover-relief" data-python-action="cancel" data-i18n="Cancel"></button>
+            <button type="submit" class="notebook-button hover-relief" data-python-action="apply" data-i18n="Apply"></button>
+          </div>
+        </form>
+      </dialog>
+    </template>
+
+    <template id="code-node-settings-template">
+      <dialog class="notebook-settings code-node-settings-dialog" aria-label="" data-i18n-aria="Node.js interpreter settings">
+        <form>
+          <h2 data-i18n="Node.js interpreter settings"></h2>
+          <label><span data-i18n="Node.js interpreter path"></span><input name="executable" aria-label="" data-i18n-aria="Node.js interpreter path" placeholder="" data-i18n-placeholder="Absolute path to executable" autocomplete="off" spellcheck="false" required></label>
+          <button type="button" class="notebook-button hover-relief" data-node-action="browse" data-i18n="Browse…"></button>
+          <p class="notebook-settings-hint" data-i18n="Used for JavaScript files in this project. Run saves the file and opens an interactive terminal in its folder."></p>
+          <p class="notebook-error" role="alert"></p>
+          <div class="notebook-settings-actions">
+            <button type="button" class="notebook-button hover-relief" data-node-action="cancel" data-i18n="Cancel"></button>
+            <button type="submit" class="notebook-button hover-relief" data-node-action="apply" data-i18n="Apply"></button>
+          </div>
+        </form>
+      </dialog>
+    </template>
+
+    <template id="code-c-settings-template">
+      <dialog class="notebook-settings code-c-settings-dialog" aria-label="" data-i18n-aria="C compiler settings">
+        <form>
+          <h2 data-i18n="C compiler settings"></h2>
+          <label><span data-i18n="C compiler path"></span><input name="executable" aria-label="" data-i18n-aria="C compiler path" placeholder="" data-i18n-placeholder="Absolute path to executable" autocomplete="off" spellcheck="false" required></label>
+          <button type="button" class="notebook-button hover-relief" data-c-action="browse" data-i18n="Browse…"></button>
+          <p class="notebook-settings-hint" data-i18n="Choose GCC or Clang for C files in this project. Run saves and compiles the file, then opens the program in an interactive terminal in its folder."></p>
+          <p class="notebook-error" role="alert"></p>
+          <div class="notebook-settings-actions">
+            <button type="button" class="notebook-button hover-relief" data-c-action="cancel" data-i18n="Cancel"></button>
+            <button type="submit" class="notebook-button hover-relief" data-c-action="apply" data-i18n="Apply"></button>
+          </div>
+        </form>
+      </dialog>
+    </template>
+
+    <template id="code-terminal-tab-template">
+      <div class="code-terminal-tab" role="tab" tabindex="-1" draggable="true" aria-selected="false">
+        <span class="code-terminal-tab-label"></span>
+        <button class="code-terminal-tab-close" type="button" tabindex="-1" aria-label="" data-i18n-aria="Close terminal" title=""><span class="home-icon-close" aria-hidden="true"></span></button>
+      </div>
+    </template>
+
+    <dialog id="code-name-dialog" class="modal" aria-labelledby="code-name-title">
+      <form id="code-name-form" class="modal-box" novalidate>
+        <h3 id="code-name-title" class="text-lg font-semibold"></h3>
+        <p id="code-name-location" class="code-name-location mt-1 text-sm text-base-content/60"></p>
+        <label class="mt-4 block text-sm font-medium" for="code-name-input" data-i18n="Name"></label>
+        <input id="code-name-input" type="text" maxlength="1024" class="input input-bordered mt-2 w-full font-mono text-sm"
+          autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="code-name-error" />
+        <p id="code-name-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="code-name-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="submit" id="code-name-confirm" class="hover-relief font-medium" data-i18n="Create"></button>
+        </div>
+      </form>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="code-git-dialog" class="modal" aria-labelledby="code-git-dialog-title">
+      <form id="code-git-form" class="modal-box" novalidate>
+        <h3 id="code-git-dialog-title" class="text-lg font-semibold"></h3>
+        <label id="code-git-dialog-label" class="mt-4 block text-sm font-medium" for="code-git-dialog-input"></label>
+        <input id="code-git-dialog-input" type="text" maxlength="250" class="input input-bordered mt-2 w-full font-mono text-sm"
+          autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="code-git-dialog-error" />
+        <p id="code-git-dialog-error" class="mt-2 hidden text-sm text-error" role="alert"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="code-git-dialog-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="submit" id="code-git-dialog-confirm" class="hover-relief font-medium"></button>
+        </div>
+      </form>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="code-unsaved-dialog" class="modal" aria-labelledby="code-unsaved-title">
+      <div class="modal-box">
+        <h3 id="code-unsaved-title" class="text-lg font-semibold" data-i18n="Unsaved changes"></h3>
+        <p id="code-unsaved-message" class="mt-3 text-sm"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="code-unsaved-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="code-unsaved-discard" class="hover-relief font-medium text-error" data-i18n="Don't save"></button>
+          <button type="button" id="code-unsaved-save" class="hover-relief font-medium" data-i18n="Save" autofocus></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="chat-rename-dialog" class="modal" aria-labelledby="chat-rename-title">
+      <form id="chat-rename-form" class="modal-box chat-rename-box" novalidate>
+        <h3 id="chat-rename-title" class="text-lg font-semibold" data-i18n="Rename chat"></h3>
+        <label class="mt-4 block text-sm font-medium" for="chat-rename-input" data-i18n="Chat title"></label>
+        <input id="chat-rename-input" type="text" maxlength="120" required
+          class="input input-bordered mt-2 w-full" autocomplete="off"
+          aria-describedby="chat-rename-error" />
+        <label class="mt-4 block text-sm font-medium" for="chat-rename-identifier" data-i18n="Chat identifier"></label>
+        <input id="chat-rename-identifier" type="text" maxlength="50" required
+          class="input input-bordered mt-2 w-full" autocomplete="off" autocapitalize="off" spellcheck="false"
+          aria-describedby="chat-rename-identifier-hint chat-rename-error" />
+        <p id="chat-rename-identifier-hint" class="chat-rename-hint">
+          <span data-i18n="Custom identifiers: A–Z, a–z and 0–9, up to 50 characters."></span>
+          <span data-i18n="Custom identifiers stay the same in every language."></span>
+        </p>
+        <label class="mt-4 block text-sm font-medium" for="chat-rename-color" data-i18n="Identifier color"></label>
+        <div class="chat-rename-color-row">
+          <input id="chat-rename-color" type="color" value="#d34f4f" aria-describedby="chat-rename-error" />
+          <span id="chat-rename-identifier-preview" class="chat-rename-identifier-preview" role="img" aria-label="" data-i18n-aria="Identifier preview"></span>
+        </div>
+        <p id="chat-rename-error" class="chat-rename-error" role="alert" hidden></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="chat-rename-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="submit" id="chat-rename-confirm" class="hover-relief font-medium" data-i18n="Save"></button>
+        </div>
+      </form>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="chat-folder-dialog" class="modal" aria-labelledby="chat-folder-dialog-title">
+      <form id="chat-folder-form" class="modal-box chat-rename-box" novalidate>
+        <h3 id="chat-folder-dialog-title" class="text-lg font-semibold"></h3>
+        <label class="mt-4 block text-sm font-medium" for="chat-folder-name" data-i18n="Name"></label>
+        <input id="chat-folder-name" type="text" maxlength="120" required
+          class="input input-bordered mt-2 w-full" autocomplete="off" spellcheck="false" />
+        <p id="chat-folder-error" class="chat-rename-error" role="alert" hidden></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="chat-folder-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="submit" id="chat-folder-confirm" class="hover-relief font-medium" data-i18n="Create"></button>
+        </div>
+      </form>
+      <form method="dialog" class="modal-backdrop">
+        <button aria-label="" data-i18n-aria="Close" data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="kb-skills-dialog" class="modal" aria-labelledby="kb-skills-title">
+      <div class="modal-box kb-skills-box">
+        <h3 id="kb-skills-title" class="text-lg font-semibold" data-i18n="SKILL.md files"></h3>
+        <p id="kb-skills-status" class="mt-3 text-sm text-base-content/60"></p>
+        <p id="kb-skills-empty" class="mt-4 hidden text-sm" data-i18n="No SKILL.md files found."></p>
+        <ul id="kb-skills-list" class="kb-skills-list mt-4"></ul>
+        <div class="modal-action gap-6">
+          <button type="button" id="kb-skills-close" class="hover-relief font-medium" data-i18n="Close"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="kb-folder-name-dialog" class="modal">
+      <div class="modal-box">
+        <h3 class="text-lg font-semibold" data-i18n="Folder"></h3>
+        <label class="mt-4 block text-sm font-medium" for="kb-folder-name-input" data-i18n="Name"></label>
+        <input
+          id="kb-folder-name-input"
+          type="text"
+          maxlength="255"
+          class="input input-bordered mt-2 w-full"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p id="kb-folder-name-error" class="mt-2 hidden text-sm text-error"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="kb-folder-name-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="kb-folder-name-confirm" class="hover-relief font-medium" data-i18n="Create"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="kb-file-dialog" class="modal">
+      <div class="modal-box">
+        <h3 class="text-lg font-semibold" data-i18n="Markdown"></h3>
+        <label class="mt-4 block text-sm font-medium" for="kb-file-name-input" data-i18n="Name"></label>
+        <input
+          id="kb-file-name-input"
+          type="text"
+          maxlength="255"
+          class="input input-bordered mt-2 w-full"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <label class="mt-4 block text-sm font-medium" id="kb-file-kind-heading" data-i18n="Type"></label>
+        <div id="kb-file-kind-picker" class="relative mt-2">
+          <button
+            type="button"
+            id="kb-file-kind-button"
+            class="agent-role-button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="kb-file-kind-heading"
+          >
+            <span id="kb-file-kind-light" class="kb-kind-light" data-kind="Incidents"></span>
+            <span id="kb-file-kind-label" data-i18n="Incidents"></span>
+          </button>
+          <div id="kb-file-kind-menu" class="agent-role-menu hidden" role="listbox"></div>
+        </div>
+        <p id="kb-file-name-error" class="mt-2 hidden text-sm text-error"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="kb-file-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="kb-file-confirm" class="hover-relief font-medium" data-i18n="Create"></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <dialog id="agent-name-dialog" class="modal">
+      <div class="modal-box">
+        <h3 class="text-lg font-semibold" data-i18n="Create agent"></h3>
+        <p class="mt-1 text-sm text-base-content/60" data-i18n="Choose a name, provider, model and effort for the agent."></p>
+        <div class="agent-create-fields">
+        <label for="agent-name-input" data-i18n="Agent name"></label>
+        <input
+          id="agent-name-input"
+          type="text"
+          maxlength="50"
+          class="input input-bordered w-full"
+          required
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <label for="agent-create-provider" data-i18n="Provider"></label>
+        <select id="agent-create-provider" class="select select-bordered w-full" required></select>
+        <label for="agent-create-model" data-i18n="Model"></label>
+        <select id="agent-create-model" class="select select-bordered w-full" required disabled></select>
+        <label for="agent-create-effort" data-i18n="Effort"></label>
+        <select id="agent-create-effort" class="select select-bordered w-full" required disabled></select>
+        </div>
+        <div class="agent-create-status-row">
+          <p id="agent-create-status" class="hidden text-sm text-base-content/60" role="status"></p>
+          <button id="agent-create-retry" type="button" class="hidden hover-relief text-sm font-medium" data-i18n="Retry"></button>
+        </div>
+        <p id="agent-name-error" class="mt-2 hidden text-sm text-error"></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="agent-name-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="button" id="agent-name-confirm" class="hover-relief font-medium" data-i18n="Create" disabled></button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
+    <script src="../shared/provider-catalog.js"></script>
+    <script src="../shared/i18n-message.js"></script>
+    <script src="js/i18n-ui.js"></script>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="../../node_modules/@highlightjs/cdn-assets/highlight.min.js"></script>
+    <script src="../shared/chat-attachment-kinds.js"></script>
+    <script src="../shared/preview-style.js"></script>
+    <script src="../shared/code-file-types.js"></script>
+    <script src="../shared/kb-file-types.js"></script>
+    <script src="js/markdown.js"></script>
+    <script src="js/llm-output.js"></script>
+    <script src="js/document-preview.js"></script>
+    <script src="js/output-actions.js"></script>
+    <script src="js/output-preview.js"></script>
+    <script src="js/mermaid-preview.js"></script>
+    <script src="js/chat-queue.js"></script>
+    <script src="js/chat-quotes.js"></script>
+    <script src="js/chat-context.js"></script>
+    <script src="js/chat-messaging.js"></script>
+    <script src="js/chat-mention-matching.js"></script>
+    <script src="js/chat-mentions.js"></script>
+    <script src="js/chat-slash.js"></script>
+    <script src="js/chat-dictation.js"></script>
+    <script src="js/chat-file-drop.js"></script>
+    <script src="js/chat-attachment-preview.js"></script>
+    <script src="js/kb-explorer.js"></script>
+    <script src="js/pane-layout.js"></script>
+    <script src="js/project-sections.js"></script>
+    <script src="js/workflow.js"></script>
+    <script src="js/chat-message-search.js"></script>
+    <script src="js/chat-search.js"></script>
+    <script src="js/chat-message-fold.js"></script>
+    <script src="js/chat-reading-position.js"></script>
+    <script src="../shared/chat-identifier-colors.js"></script>
+    <script src="../shared/chat-avatar.js"></script>
+    <script src="../shared/chat-folders.js"></script>
+    <script src="../shared/chat-permissions.js"></script>
+    <script src="../shared/chat-notification-text.js"></script>
+    <script src="js/chat-composer-persistence.js"></script>
+    <script src="js/chat-composer-collapse.js"></script>
+    <script src="js/chat-subagents.js"></script>
+    <script src="../shared/chat-state-summary.js"></script>
+    <script src="js/chat-tasks.js"></script>
+    <script src="js/chat-timestamps.js"></script>
+    <script src="js/chat-timeline.js"></script>
+    <script src="js/chat-subagent-conversation.js"></script>
+    <script src="js/chat-subagent-feedback.js"></script>
+    <script src="js/chat-schedule.js"></script>
+    <script src="js/chat-thread-window.js"></script>
+    <script src="js/chat-render-prefetch.js"></script>
+    <script src="js/chat-broadcast.js"></script>
+    <script src="js/chat-typing-hints.js"></script>
+    <script src="js/chat-inspiration.js"></script>
+    <script src="js/chat-thinking.js"></script>
+    <script src="js/chat-message-versions.js"></script>
+    <script src="js/chat-terminals.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/chat-history-cache.js"></script>
+    <script src="../shared/chat-history-search.js"></script>
+    <script src="js/chat-history-search.js"></script>
+    <script src="js/chat-avatar.js"></script>
+    <script src="js/chat-workspace.js"></script>
+    <script src="../shared/rdp-errors.js"></script>
+    <script src="js/chat-rdp.js"></script>
+    <script src="js/connections.js"></script>
+    <script src="js/chat-code-execution.js"></script>
+    <script src="js/chat-media-menu.js"></script>
+    <script src="js/chat-input-menu.js"></script>
+    <script src="js/code-folding.js"></script>
+    <script src="js/code-languages.js"></script>
+    <script src="js/code-markdown-preview.js"></script>
+    <script src="js/code-editor.js"></script>
+    <script src="../shared/notebook.js"></script>
+    <script src="js/code-notebook-find.js"></script>
+    <script src="js/code-notebook.js"></script>
+    <script src="js/code-explorer.js"></script>
+    <script src="js/code-terminal.js"></script>
+    <script src="js/code-git.js"></script>
+    <script src="js/code-workspace.js"></script>
+  </body>
+</html>

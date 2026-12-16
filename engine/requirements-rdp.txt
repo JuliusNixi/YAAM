@@ -1,0 +1,3 @@
+# The TLS upgrade adapter and input batching target these transport APIs.
+aardwolf==0.2.17
+asysocks==0.2.19

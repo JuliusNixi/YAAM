@@ -1,0 +1,6 @@
+-r ../engine/requirements.txt
+# The desktop preview engine uses the classic MuPDF API, without ML layout models.
+pymupdf<2
+# Linux pywebview needs an explicit GUI backend. Link to GTK & WebKit from apt.
+pycairo>=1.26; sys_platform == "linux"
+PyGObject>=3.50,<3.52; sys_platform == "linux"

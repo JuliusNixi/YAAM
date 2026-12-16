@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>YAAM</title>
+    <script src="js/theme.js"></script>
+    <script defer src="js/window-chrome.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="min-h-screen bg-base-100">
+    <main class="home-start grid min-h-screen place-items-center">
+      <div class="home-shell flex flex-col items-start gap-6">
+        <header class="home-brand">
+          <span class="home-logo" aria-hidden="true"></span>
+          <h1 class="home-wordmark">YAAM</h1>
+        </header>
+        <button type="button" id="new-project" class="hover-relief inline-flex items-center gap-3 text-lg font-medium text-base-content">
+          <!-- Folder icon from https://img.icons8.com/ios/100/folder-invoices.png -->
+          <span class="home-icon home-icon-folder" aria-hidden="true"></span>
+          <span data-i18n="New Project"></span>
+        </button>
+        <button type="button" id="open-project" class="hover-relief inline-flex items-center gap-3 text-lg font-medium text-base-content">
+          <!-- Opened folder icon from https://img.icons8.com/ios/100/opened-folder.png -->
+          <span class="home-icon home-icon-folder-open" aria-hidden="true"></span>
+          <span data-i18n="Open Project"></span>
+        </button>
+        <div id="recent-projects" class="hidden w-full max-w-md flex-col gap-2 pl-9">
+          <p class="text-sm font-medium text-base-content/70" data-i18n="Recent projects"></p>
+          <div id="recent-projects-list" class="flex flex-col gap-2"></div>
+        </div>
+        <button type="button" id="exit-app" class="hover-relief inline-flex items-center gap-3 text-lg font-medium text-base-content">
+          <!-- Exit icon from https://img.icons8.com/ios/100/export.png -->
+          <span class="home-icon home-icon-exit" aria-hidden="true"></span>
+          <span data-i18n="Exit"></span>
+        </button>
+      </div>
+    </main>
+
+    <a
+      href="settings.html"
+      class="tooltip tooltip-right hover-relief fixed bottom-8 left-8 text-base-content"
+      aria-label=""
+      data-i18n-aria="Settings"
+      data-i18n-tip="Settings"
+      data-tip=""
+    >
+      <!-- Settings icon from https://img.icons8.com/ios-filled/100/settings.png -->
+      <span class="home-icon home-icon-settings" aria-hidden="true"></span>
+    </a>
+
+    <script src="../shared/i18n-message.js"></script>
+    <script src="js/i18n-ui.js"></script>
+    <script src="js/home.js"></script>
+  </body>
+</html>

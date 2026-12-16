@@ -1,0 +1,86 @@
+// Executed by the installed Electron binary, using its Node runtime.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createRequire } = require('node:module');
+const { execFileSync } = require('node:child_process');
+const [app, project] = process.argv.slice(2);
+const load = createRequire(path.join(app, 'package.json'));
+const { version, yaamBundledRuntime } = load('./package.json');
+const { ENGINE_CWD, BUNDLED_PYTHON } = load('./src/main/paths');
+const { cliEnv } = load('./src/shared/connectors');
+const service = load('./src/main/engine-service');
+const engine = load('./src/main/engine');
+const renderer = load('./src/main/content-renderer');
+
+const pythonChecks = [
+  'import sys, pathlib, importlib.util, subprocess, json',
+  'from engine.paths import engine_python, ENGINE_ROOT',
+  'from engine.mcp_inject import _check_yaam_mcp_runtime',
+  'from mcp.client import Client',
+  'from mcp.client.stdio import StdioServerParameters',
+  'assert pathlib.Path(sys.executable).samefile(engine_python())',
+  'assert pathlib.Path(sys.prefix).resolve() == (ENGINE_ROOT.parent / "python").resolve()',
+  'assert sys.flags.safe_path and sys.flags.no_user_site and sys.dont_write_bytecode',
+  '_check_yaam_mcp_runtime()',
+  'import engine.rdp_transport, av, faster_whisper, onnxruntime, quickjs, pymupdf, PIL',
+  'import docx, pptx, openpyxl, pypandoc, webview, selenium, jupyter_client, ipykernel, psutil, regex',
+  'if sys.platform == "win32": import winpty, win32api, clr',
+  'else: import ptyprocess',
+  'if sys.platform == "darwin":',
+  '    import WebKit, platform',
+  '    if platform.machine() == "arm64": assert importlib.util.find_spec("mlx_whisper")',
+  'if sys.platform == "linux":',
+  '    import gi, cairo',
+  '    gi.require_version("Gtk", "3.0")',
+  '    gi.require_version("WebKit2", "4.1")',
+  '    from gi.repository import Gtk, WebKit2',
+  'pandoc = pathlib.Path(pypandoc.__file__).parent / "files" / ("pandoc.exe" if sys.platform == "win32" else "pandoc")',
+  'assert "pandoc" in subprocess.check_output([str(pandoc), "--version"], text=True).lower()',
+  'from engine.rendering.artifacts import codec',
+  'import base64',
+  'sample = (ENGINE_ROOT / "src/assets/app-icon/yaam-dark-tile.png").read_bytes()',
+  'assert codec({"op":"image", "bytes":base64.b64encode(sample).decode()})["src"].startswith("data:image/")',
+  'print("Verified packaged Python", sys.version.split()[0], "and native dependencies.")',
+].join('\n');
+
+async function verify() {
+  assert.equal(yaamBundledRuntime, true);
+  assert.equal(ENGINE_CWD, app);
+  assert.ok(BUNDLED_PYTHON);
+  // A pre-existing Python configuration must not change this installation.
+  process.env.PYTHONHOME = path.join(project, 'missing-system-python');
+  process.env.PYTHONPATH = project;
+  assert.equal(await engine.resolvePythonAsync(), BUNDLED_PYTHON);
+  assert.equal(engine.resolvePython(), BUNDLED_PYTHON);
+  const env = cliEnv({ engineRoot: app, project: true });
+  assert.equal(env.PYTHONPATH, app);
+  assert.equal(env.PYTHONHOME, undefined);
+  execFileSync(BUNDLED_PYTHON, ['-c', pythonChecks], {
+    cwd: project, env, timeout: 180000, stdio: 'inherit', windowsHide: true,
+  });
+  for (const file of ['src/renderer/styles.css', 'src/renderer/project.html', 'src/i18n/scheme.json',
+    'node_modules/monaco-editor/min/vs/loader.js', 'node_modules/mermaid/dist/mermaid.min.js',
+    'node_modules/@xterm/xterm/lib/xterm.js', 'node_modules/pdfjs-dist/legacy/build/pdf.mjs',
+    'node_modules/d3/dist/d3.min.js', 'node_modules/katex/dist/katex.min.css']) {
+    assert.ok(fs.statSync(path.join(app, file)).size > 0, file);
+  }
+  for (const name of ['sharp', '@napi-rs/canvas', 'xlsx', 'sanitize-html', 'mammoth']) {
+    assert.ok(load.resolve(name).startsWith(app + path.sep), name);
+    load(name);
+  }
+  assert.equal(load('@napi-rs/canvas').createCanvas(8, 8).width, 8);
+  const image = await load('sharp')(path.join(app, 'src/assets/app-icon/yaam-dark-tile.png')).metadata();
+  assert.equal(image.width, 512);
+  assert.equal(await service.call('project.create', { root: project, version }), project);
+  service.close();
+  assert.equal((await service.call('project.open', { root: project, version })).ok, true);
+  assert.equal((await service.call('project.load', { root: project })).ok, true);
+  for (const name of ['kb', 'codebase', 'YAAM-data']) assert.ok(fs.statSync(path.join(project, name)).isDirectory());
+  const rendered = await renderer.renderContent({ op: 'markdown', source: '**YAAM**' });
+  assert.equal(rendered.ok, true);
+  assert.match(rendered.value, /<strong>YAAM<\/strong>/);
+  console.log('Verified packaged Node, engine restart, project and renderer for YAAM ' + version);
+}
+verify().catch(error => { console.error(error); process.exitCode = 1; })
+  .finally(() => { renderer.stopContentRenderer(); service.close(); });

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title data-i18n="Settings"></title>
+    <script>
+      document.documentElement.setAttribute("data-i18n-title", "Settings");
+    </script>
+    <script src="js/theme.js"></script>
+    <script defer src="js/window-chrome.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="min-h-screen bg-base-100">
+    <div class="flex min-h-screen">
+      <aside
+        class="flex w-60 shrink-0 flex-col border-r border-base-300 bg-base-200"
+      >
+        <div class="px-5 pb-3 pt-6">
+          <a href="index.html" class="settings-back hover-relief inline-flex items-center gap-1 text-base-content" aria-label="" data-i18n-aria="Back">
+            <span data-i18n="Back"></span>
+          </a>
+        </div>
+        <ul class="menu w-full gap-3 px-5">
+          <li>
+            <a href="#general" data-section="general" class="menu-active">
+              <!-- Home icon from https://img.icons8.com/material-outlined/24/home--v2.png -->
+              <span class="section-icon-home" aria-hidden="true"></span>
+              <span data-i18n="General"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#appearance" data-section="appearance">
+              <!-- Paint icon from https://img.icons8.com/ios-filled/50/paint.png -->
+              <span class="section-icon" aria-hidden="true"></span>
+              <span data-i18n="Appearance"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#llm-connectors" data-section="llm-connectors">
+              <!-- Electrical icon from https://img.icons8.com/ios/50/electrical.png -->
+              <span class="section-icon-connectors" aria-hidden="true"></span>
+              <span data-i18n="LLM Connectors"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#writing-assistance" data-section="writing-assistance">
+              <!-- Existing Icons8 edit asset, shared with chat actions. -->
+              <span class="section-icon-writing" aria-hidden="true"></span>
+              <span data-i18n="Writing assistance"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#advanced" data-section="advanced">
+              <!-- Settings icon from https://img.icons8.com/ios/50/settings-3--v1.png -->
+              <span class="section-icon-advanced" aria-hidden="true"></span>
+              <span data-i18n="Advanced"></span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="flex-1 p-8">
+        <section id="section-general">
+          <h1 class="mb-6 flex items-center gap-3 text-2xl font-semibold">
+            <!-- Home icon from https://img.icons8.com/material-outlined/24/home--v2.png -->
+            <span class="section-icon-home" aria-hidden="true"></span>
+            <span data-i18n="General"></span>
+          </h1>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <div>
+              <p class="font-medium" data-i18n="Language"></p>
+              <p class="text-sm text-base-content/60" data-i18n="Choose the interface language"></p>
+            </div>
+            <select id="language-select" class="select select-bordered select-sm w-52"></select>
+          </div>
+          <div class="max-w-xl border-b border-base-300 py-4">
+            <div class="flex items-center justify-between gap-6">
+              <div>
+                <p class="font-medium" data-i18n="Chat notifications"></p>
+                <p class="text-sm text-base-content/60" data-i18n="Show a system notification when a chat finishes its response or needs your intervention."></p>
+                <p id="notifications-blocked" class="mt-2 hidden text-sm text-warning" role="status">
+                  <span data-i18n="macOS is not showing YAAM's notifications: allow them in System Settings."></span>
+                </p>
+              </div>
+              <select id="notifications-select" class="select select-bordered select-sm w-52" aria-label="" data-i18n-aria="Chat notifications">
+                <option value="always" data-i18n="Always"></option>
+                <option value="background" data-i18n="Only when YAAM is in the background"></option>
+                <option value="never" data-i18n="Never"></option>
+              </select>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" id="open-notification-settings" class="btn btn-sm btn-outline hidden" disabled data-i18n="Open System Settings"></button>
+              <button type="button" id="test-notification" class="btn btn-sm btn-outline" data-i18n="Send test notification"></button>
+            </div>
+            <p id="notification-test-result" class="mt-2 hidden text-sm text-base-content/60" role="status" aria-live="polite"></p>
+          </div>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <p id="general-settings-folder-label" class="font-medium" data-i18n="Open general settings data folder"></p>
+            <button
+              type="button"
+              id="open-general-settings-folder"
+              class="hover-relief font-medium"
+              data-i18n="Open"
+              aria-labelledby="general-settings-folder-label"
+            ></button>
+          </div>
+        </section>
+
+        <section id="section-appearance" class="hidden">
+          <h1 class="mb-6 flex items-center gap-3 text-2xl font-semibold">
+            <!-- Paint icon from https://img.icons8.com/ios-filled/50/paint.png -->
+            <span class="section-icon" aria-hidden="true"></span>
+            <span data-i18n="Appearance"></span>
+          </h1>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <div>
+              <p class="font-medium" data-i18n="Theme"></p>
+              <p class="text-sm text-base-content/60" data-i18n="Switch between light and dark mode"></p>
+            </div>
+            <label class="flex cursor-pointer items-center gap-3">
+              <span class="text-sm" data-i18n="Light"></span>
+              <input id="theme-toggle" type="checkbox" class="toggle" />
+              <span class="text-sm" data-i18n="Dark"></span>
+            </label>
+          </div>
+          <div
+            class="flex max-w-xl items-start justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <div>
+              <p class="font-medium" data-i18n="UI scale"></p>
+              <p class="text-sm text-base-content/60" data-i18n="Resize text, icons, and controls"></p>
+            </div>
+            <div class="flex w-52 flex-col gap-1">
+              <input
+                id="ui-scale"
+                type="range"
+                min="0.75"
+                max="1.5"
+                step="0.05"
+                class="range range-sm"
+              />
+              <span id="ui-scale-value" class="text-right text-sm text-base-content/60">100%</span>
+              <button
+                type="button"
+                id="ui-scale-apply"
+                class="hover-relief self-end text-sm font-medium"
+              >
+                <span data-i18n="Apply"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-llm-connectors" class="hidden">
+          <h1 class="mb-6 flex items-center gap-3 text-2xl font-semibold">
+            <!-- Electrical icon from https://img.icons8.com/ios/50/electrical.png -->
+            <span class="section-icon-connectors" aria-hidden="true"></span>
+            <span data-i18n="LLM Connectors"></span>
+          </h1>
+          <ul class="max-w-xl">
+            <li class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div class="flex items-center gap-3">
+                <!-- OpenAI icon from https://icons8.it/icons/set/openai — https://img.icons8.com/color/100/chatgpt.png -->
+                <img src="../assets/icons/openai.png" alt="" class="provider-icon" draggable="false" />
+                <p class="font-medium"><span data-i18n="OpenAI"></span> <span data-i18n="(CLI)"></span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="tooltip tooltip-left p-1" data-tip="" data-i18n-tip="Unknown">
+                  <span
+                    class="connector-light"
+                    data-provider="openai"
+                    data-status="unknown"
+                    aria-label="" data-i18n-aria="Unknown"
+                  ></span>
+                </span>
+                <button type="button" class="hover-relief font-medium" data-connect="openai" data-i18n="Connect"></button>
+              </div>
+            </li>
+            <li class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div class="flex items-center gap-3">
+                <!-- Claude icon from https://icons8.it/icons/set/claude — https://img.icons8.com/fluent/100/claude-ai.png -->
+                <img
+                  src="../assets/icons/claude-ai.png"
+                  alt=""
+                  class="provider-icon"
+                  draggable="false"
+                />
+                <p class="font-medium"><span data-i18n="Claude"></span> <span data-i18n="(CLI)"></span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="tooltip tooltip-left p-1" data-tip="" data-i18n-tip="Unknown">
+                  <span
+                    class="connector-light"
+                    data-provider="claude"
+                    data-status="unknown"
+                    aria-label="" data-i18n-aria="Unknown"
+                  ></span>
+                </span>
+                <button type="button" class="hover-relief font-medium" data-connect="claude" data-i18n="Connect"></button>
+              </div>
+            </li>
+            <li class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div class="flex items-center gap-3">
+                <!-- Grok icon from https://icons8.it/icons/set/grok — https://img.icons8.com/color/100/grok--v2.png -->
+                <img src="../assets/icons/grok.png" alt="" class="provider-icon provider-icon-mono" draggable="false" />
+                <p class="font-medium"><span data-i18n="Grok"></span> <span data-i18n="(CLI)"></span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="tooltip tooltip-left p-1" data-tip="" data-i18n-tip="Unknown">
+                  <span
+                    class="connector-light"
+                    data-provider="grok"
+                    data-status="unknown"
+                    aria-label="" data-i18n-aria="Unknown"
+                  ></span>
+                </span>
+                <button type="button" class="hover-relief font-medium" data-connect="grok" data-i18n="Connect"></button>
+              </div>
+            </li>
+            <li class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div class="flex items-center gap-3">
+                <!-- Official provider icon: https://antigravity.google/press -->
+                <img src="../assets/icons/antigravity.png" alt="" class="provider-icon" draggable="false" />
+                <p class="font-medium"><span data-i18n="Google Antigravity"></span> <span data-i18n="(CLI)"></span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="tooltip tooltip-left p-1" data-tip="" data-i18n-tip="Unknown">
+                  <span class="connector-light" data-provider="antigravity" data-status="unknown" aria-label="" data-i18n-aria="Unknown"></span>
+                </span>
+                <button type="button" class="hover-relief font-medium" data-connect="antigravity" data-i18n="Connect"></button>
+              </div>
+            </li>
+            <li class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div class="flex items-center gap-3">
+                <!-- Official provider icon: https://github.com/QwenLM/qwen-code/blob/main/packages/web-templates/src/export-html/src/favicon.svg -->
+                <img src="../assets/icons/qwen.svg" alt="" class="provider-icon provider-icon-mono" draggable="false" />
+                <p class="font-medium"><span data-i18n="Qwen"></span> <span data-i18n="(CLI)"></span></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="tooltip tooltip-left p-1" data-tip="" data-i18n-tip="Unknown">
+                  <span class="connector-light" data-provider="qwen" data-status="unknown" aria-label="" data-i18n-aria="Unknown"></span>
+                </span>
+                <button type="button" class="hover-relief font-medium" data-connect="qwen" data-i18n="Connect"></button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section id="section-writing-assistance" class="hidden">
+          <h1 class="mb-6 flex items-center gap-3 text-2xl font-semibold">
+            <span class="section-icon-writing" aria-hidden="true"></span>
+            <span data-i18n="Writing assistance"></span>
+          </h1>
+          <form id="typing-hints-form" class="max-w-xl">
+            <div class="flex items-center justify-between gap-6 border-b border-base-300 py-4">
+              <div>
+                <label for="typing-hints-enabled" class="font-medium" data-i18n="Typing hints"></label>
+                <p class="text-sm text-base-content/60" data-i18n="Suggest completions and typo corrections after 4 seconds without typing. Press Tab to accept one suggestion at a time."></p>
+                <p id="typing-hints-scope" class="mt-2 text-sm text-base-content/70" data-i18n="These settings apply to all projects. The selected provider receives your draft and the chat context to generate suggestions."></p>
+              </div>
+              <input id="typing-hints-enabled" type="checkbox" class="toggle" aria-describedby="typing-hints-scope typing-hints-cost" />
+            </div>
+            <div id="typing-hints-options" class="hidden border-b border-base-300 py-4">
+              <div class="settings-typing-selection">
+                <div>
+                  <p class="font-medium" data-i18n="Model settings"></p>
+                  <p class="text-sm text-base-content/60" data-i18n="Used for typing hints in every chat, independently of the chat model."></p>
+                </div>
+                <div class="settings-typing-model">
+                  <button type="button" id="typing-hints-provider-button" class="chat-provider-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="typing-hints-provider-menu" aria-label="" data-i18n-aria="Model settings">
+                    <span class="chat-provider-badge" aria-hidden="true">
+                      <span id="typing-hints-provider-symbol"><span class="chat-provider-icon"></span></span>
+                      <span class="connector-light" data-status="unknown"></span>
+                    </span>
+                  </button>
+                  <span id="typing-hints-selection" class="text-sm text-base-content/60"></span>
+                </div>
+              </div>
+              <p id="typing-hints-cost" class="settings-typing-cost text-sm" data-i18n="Choose a model that is both inexpensive and fast: suggestions run frequently while you write."></p>
+              <p class="mt-2 text-sm text-base-content/60" data-i18n="Choose a provider, model and effort, then Apply to enable typing hints."></p>
+              <div class="mt-4">
+                <label for="typing-hints-timeout" class="font-medium" data-i18n="Inactivity timeout (minutes)"></label>
+                <input id="typing-hints-timeout" type="number" step="any" value="120" required class="input input-bordered w-full mt-2" aria-describedby="typing-hints-timeout-help" />
+                <p id="typing-hints-timeout-help" class="mt-2 text-sm text-base-content/60" data-i18n="Release the chat's writing assistant after this many minutes since your last keystroke. Default: 120 minutes."></p>
+              </div>
+            </div>
+            <div id="typing-hints-provider-menu" class="chat-provider-menu hidden" role="dialog" popover="manual" tabindex="-1" aria-label="" data-i18n-aria="Model settings">
+              <div class="chat-provider-menu-header">
+                <span data-i18n="Model settings"></span>
+                <button id="typing-hints-provider-close" class="chat-provider-close" type="button" aria-label="" data-i18n-aria="Close"><span class="home-icon-close" aria-hidden="true"></span></button>
+              </div>
+              <p class="chat-provider-menu-label" data-i18n="Provider"></p>
+              <div id="typing-hints-provider-list" class="chat-provider-list"></div>
+              <p id="typing-hints-provider-empty" class="mt-2 hidden text-sm text-base-content/60" data-i18n="No connected providers."></p>
+              <div id="typing-hints-llm-options" class="chat-llm-options hidden">
+                <label class="chat-model-control" for="typing-hints-model">
+                  <span class="chat-control-label" data-i18n="Model"></span>
+                  <select id="typing-hints-model" class="chat-model"></select>
+                </label>
+                <div id="typing-hints-effort-wrap" class="chat-effort-control">
+                  <label class="chat-effort-label" for="typing-hints-effort">
+                    <span data-i18n="Effort"></span>
+                    <span id="typing-hints-effort-value" data-chat-field="chat-effort-value"></span>
+                  </label>
+                  <input id="typing-hints-effort" data-chat-field="chat-effort" type="range" min="0" max="0" step="1" />
+                </div>
+              </div>
+              <p id="typing-hints-catalog-error" class="hidden mt-2 text-sm text-error" role="status"></p>
+            </div>
+            <div class="settings-typing-actions">
+              <p id="typing-hints-status" class="text-sm text-base-content/60" role="status" aria-live="polite"></p>
+              <button id="typing-hints-apply" type="submit" class="hover-relief font-medium" disabled data-i18n="Apply"></button>
+            </div>
+          </form>
+        </section>
+
+        <section id="section-advanced" class="hidden">
+          <h1 class="mb-6 flex items-center gap-3 text-2xl font-semibold">
+            <!-- Settings icon from https://img.icons8.com/ios/50/settings-3--v1.png -->
+            <span class="section-icon-advanced" aria-hidden="true"></span>
+            <span data-i18n="Advanced"></span>
+          </h1>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <p class="font-medium" data-i18n="Version"></p>
+            <p class="text-sm text-base-content/60">v. 0.0.1 (alpha)</p>
+          </div>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <p class="font-medium" data-i18n="Credits"></p>
+            <button
+              type="button"
+              id="show-credits"
+              class="hover-relief font-medium"
+              data-i18n="Show credits"
+            ></button>
+          </div>
+          <div
+            class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
+          >
+            <div>
+              <p class="font-medium" data-i18n="Reset settings"></p>
+              <p class="text-sm text-base-content/60" data-i18n="Delete all YAAM settings (not the project data) and close the app"></p>
+            </div>
+            <button type="button" id="reset-settings" class="hover-relief font-medium text-error" data-i18n="Reset"></button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../shared/provider-catalog.js"></script>
+    <script src="../shared/i18n-message.js"></script>
+    <script src="js/i18n-ui.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/settings-typing-hints.js"></script>
+  </body>
+</html>

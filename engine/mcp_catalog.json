@@ -1,0 +1,166 @@
+{
+  "builtin": [
+    {
+      "kind": "mcp",
+      "name": "YAAM_ask_user",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_print",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_screenshot",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_send_keys",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_mouse",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_browser",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_to_pdf",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_audio_to_text",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_spawn_process",
+      "server": "YAAM"
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_whiteboard",
+      "server": "YAAM_whiteboard",
+      "description": "Optional drawing board for this chat. Add it from the knowledge base when a shared whiteboard is needed."
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_help_studying_docs",
+      "server": "YAAM_help_studying_docs",
+      "description": "Optional Python study window for an attached document. Add it from the knowledge base, then ask the model to open the file, read every page, or explain the page you are looking at."
+    },
+    {
+      "kind": "mcp",
+      "name": "YAAM_RDP_client",
+      "server": "YAAM_RDP_client",
+      "chatOnly": true,
+      "description": "Open this chat’s personal RDP connection form for the user, check session status, view its screen, send ordered input and disconnect this chat’s session."
+    }
+  ],
+  "system": [
+    {
+      "kind": "mcp",
+      "name": "create_terminal",
+      "label": "YAAM_chat_terminal_sys",
+      "server": "YAAM_chat_terminal_sys",
+      "system": true,
+      "description": "Open a shared interactive terminal in this chat. The user and the model can both send input and read its saved history."
+    },
+    {
+      "kind": "mcp",
+      "name": "cite_sources",
+      "label": "YAAM_references_sys",
+      "server": "YAAM_references_sys",
+      "system": true,
+      "description": "Cite the web pages, files, knowledge base documents and MCP tools used in a reply, next to the statements they support."
+    },
+    {
+      "kind": "mcp",
+      "name": "update_message",
+      "label": "YAAM_post_message_editing_sys",
+      "server": "YAAM_post_message_editing_sys",
+      "system": true,
+      "description": "Update the public text of the current assistant reply. Earlier versions are available in the message history."
+    },
+    {
+      "kind": "mcp",
+      "name": "send_notification",
+      "label": "YAAM_notifications_sys",
+      "server": "YAAM_notifications_sys",
+      "system": true,
+      "description": "Mandatory notifications tool for every model. Sends a concise message using this chat’s title and opens this chat on click, respecting notification settings and system permissions."
+    },
+    {
+      "kind": "mcp",
+      "name": "set_chat_title",
+      "label": "YAAM_chat_title_ summary_sys",
+      "server": "YAAM_chat_title_summary_sys",
+      "system": true,
+      "description": "Automatically sets the chat title to a short summary of the first user message in its original language."
+    },
+    {
+      "kind": "mcp",
+      "name": "get_conversation_scope",
+      "label": "YAAM_conversation_isolation_sys",
+      "server": "YAAM_conversation_isolation_sys",
+      "system": true,
+      "description": "Automatically gives every model this chat’s file rules and paths: by default only this chat’s folder; attachments, typed paths, + selections and explicit chat read grants add access. YAAM checks tool paths and host reads in addition to the selected provider permissions."
+    },
+    {
+      "kind": "mcp",
+      "name": "report_subagent_name",
+      "label": "YAAM_subagent_name_sys",
+      "server": "YAAM_subagent_name_sys",
+      "system": true,
+      "description": "Automatically reports each subagent's objective as its title in this chat."
+    },
+    {
+      "kind": "mcp",
+      "name": "create_task",
+      "label": "YAAM_task_chat_sys",
+      "server": "YAAM_task_chat_sys",
+      "system": true,
+      "description": "Automatically keeps this chat’s task list, shown above the message box: at every message the model registers, updates, completes, suspends and reopens tasks, may assign them to its subagents and cannot end its work while tasks are open. Its tools never ask for permission."
+    },
+    {
+      "kind": "mcp",
+      "name": "create_chat",
+      "label": "YAAM_manage_chat_sys",
+      "server": "YAAM_manage_chat_sys",
+      "system": true,
+      "description": "Mandatory Python system MCP for chat and folder management. Creators can read and send messages in chats they create directly. Managing other chats requires @ and managing other folders requires their name. Every deletion needs the user’s explicit authorization. This MCP cannot be disabled."
+    },
+    {
+      "kind": "mcp",
+      "name": "send_chat_message",
+      "label": "YAAM_send_chat_message_sys",
+      "server": "YAAM_send_chat_message_sys",
+      "system": true,
+      "description": "Send a message to a tagged, directly created or delegated history chat, or reply to a received request. Use native tools for parent/subagent communication; no @ tag is required."
+    },
+    {
+      "kind": "mcp",
+      "name": "show_html",
+      "label": "YAAM_html_chat_render_sys",
+      "server": "YAAM_html_chat_render_sys",
+      "system": true,
+      "description": "Automatically available in every chat to render self-contained HTML pages, with inline CSS and JavaScript, in an isolated offline frame."
+    },
+    {
+      "kind": "mcp",
+      "name": "show_file",
+      "label": "YAAM_file_preview_chat_sys",
+      "server": "YAAM_file_preview_chat_sys",
+      "system": true,
+      "description": "Automatically available in every chat to show a file inline with its native preview (images, PDF, Word, Excel, SVG, text/code, audio, video and others) or a generic file card. This does not open a Python study window."
+    }
+  ]
+}

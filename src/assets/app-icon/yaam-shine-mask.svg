@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- The Y of yaam-dark.svg and yaam-light.svg alone: on the home page (app.css) the light sweep of the wordmark crosses only this shape of the icon. -->
+<defs><clipPath id="shine-y"><rect x="0" y="258" width="1024" height="500"/></clipPath></defs>
+<g clip-path="url(#shine-y)" fill="none" stroke="#000">
+<path d="M249.8 168L512 560L774.2 168" stroke-width="114" stroke-linejoin="miter" stroke-miterlimit="8"/>
+<path d="M512 500L512 768" stroke-width="128"/>
+</g>
+</svg>

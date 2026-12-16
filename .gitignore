@@ -1,0 +1,54 @@
+# Local installations and generated assets
+/node_modules/
+/engine/.venv*/
+/engine/.test-python*/
+/src/renderer/styles.css
+__pycache__/
+*.py[cod]
+
+# Local projects and external test samples
+/testdev2/
+/Tests Files YAAM/
+/Test Files YAAM/
+/Test Files di YAAM/
+/docs/evidence/
+/docs/archivio/
+/docs/*-evidence.json
+/docs/*-smoke.json
+/scripts/probe_*
+/scripts/audit_*
+/scripts/smoke_*
+
+# Release builds, project data, local credentials and signing identities
+/dist/
+/.release/
+YAAM-data/
+.YAAM/
+.env
+.env.*
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.mobileprovision
+
+# Isolated QA runs, release archives and editor artefacts
+/.cache/
+/.qa-*/
+/.tmp-*/
+/YAAM-*.zip
+/YAAM-*.tgz
+/YAAM-*.dmg
+/YAAM-*.deb
+/YAAM-*.exe
+*.cpuprofile
+*.tmp
+*.tmp.*
+*.bak
+*.bak.*
+*.old
+*.old.*
+.DS_Store
+._*
+Thumbs.db

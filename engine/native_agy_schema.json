@@ -1,0 +1,2028 @@
+{
+  "version": "1.2.12",
+  "source": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.2.12-5784551402897408/darwin-arm/cli_mac_arm64.tar.gz",
+  "archiveSha512": "92bcd4d1976b570d6f053a1b5716e2f2962c22ca3cf7657a3fcb66b05b0f5523fa2d6f1899f157c09b66abda2c2f81938101ad7cd31845e1eda8f277addc2b8e",
+  "messages": {
+    "gemini_coder.Step": {
+      "type": [
+        1,
+        14,
+        "exa.cortex_pb.CortexStepType"
+      ],
+      "status": [
+        4,
+        14,
+        "exa.cortex_pb.CortexStepStatus"
+      ],
+      "metadata": [
+        5,
+        11,
+        "exa.cortex_pb.CortexStepMetadata"
+      ],
+      "error": [
+        31,
+        11,
+        "exa.cortex_pb.CortexErrorDetails"
+      ],
+      "permissions": [
+        133,
+        11,
+        "exa.cortex_pb.TrajectoryPermissions"
+      ],
+      "task_details": [
+        148,
+        11,
+        "gemini_coder.TaskDetails"
+      ],
+      "custom_extensions": [
+        158,
+        11,
+        "exa.cortex_pb.CustomExtensions"
+      ],
+      "requested_interaction": [
+        56,
+        11,
+        "exa.cortex_pb.RequestedInteraction"
+      ],
+      "completed_interactions": [
+        147,
+        11,
+        "exa.cortex_pb.CompletedInteraction"
+      ],
+      "generic": [
+        140,
+        11,
+        "exa.cortex_pb.CortexStepGeneric"
+      ],
+      "finish": [
+        12,
+        11,
+        "exa.cortex_pb.CortexStepFinish"
+      ],
+      "code_action": [
+        10,
+        11,
+        "exa.cortex_pb.CortexStepCodeAction"
+      ],
+      "git_commit": [
+        11,
+        11,
+        "exa.cortex_pb.CortexStepGitCommit"
+      ],
+      "grep_search": [
+        13,
+        11,
+        "exa.cortex_pb.CortexStepGrepSearch"
+      ],
+      "error_message": [
+        24,
+        11,
+        "exa.cortex_pb.CortexStepErrorMessage"
+      ],
+      "run_command": [
+        28,
+        11,
+        "exa.cortex_pb.CortexStepRunCommand"
+      ],
+      "find": [
+        34,
+        11,
+        "exa.cortex_pb.CortexStepFind"
+      ],
+      "suggested_responses": [
+        36,
+        11,
+        "exa.cortex_pb.CortexStepSuggestedResponses"
+      ],
+      "command_status": [
+        37,
+        11,
+        "exa.cortex_pb.CortexStepCommandStatus"
+      ],
+      "read_url_content": [
+        40,
+        11,
+        "exa.cortex_pb.CortexStepReadUrlContent"
+      ],
+      "search_web": [
+        42,
+        11,
+        "exa.cortex_pb.CortexStepSearchWeb"
+      ],
+      "mcp_tool": [
+        47,
+        11,
+        "exa.cortex_pb.CortexStepMcpTool"
+      ],
+      "clipboard": [
+        55,
+        11,
+        "exa.cortex_pb.CortexStepClipboard"
+      ],
+      "list_resources": [
+        62,
+        11,
+        "exa.cortex_pb.CortexStepListResources"
+      ],
+      "read_resource": [
+        63,
+        11,
+        "exa.cortex_pb.CortexStepReadResource"
+      ],
+      "lint_diff": [
+        64,
+        11,
+        "exa.cortex_pb.CortexStepLintDiff"
+      ],
+      "code_search": [
+        85,
+        11,
+        "exa.cortex_pb.CortexStepCodeSearch"
+      ],
+      "code_acknowledgement": [
+        95,
+        11,
+        "exa.cortex_pb.CortexStepCodeAcknowledgement"
+      ],
+      "internal_search": [
+        96,
+        11,
+        "exa.cortex_pb.CortexStepInternalSearch"
+      ],
+      "generate_image": [
+        104,
+        11,
+        "exa.cortex_pb.CortexStepGenerateImage"
+      ],
+      "conversation_history": [
+        111,
+        11,
+        "exa.cortex_pb.CortexStepConversationHistory"
+      ],
+      "knowledge_artifacts": [
+        112,
+        11,
+        "exa.cortex_pb.CortexStepKnowledgeArtifacts"
+      ],
+      "send_command_input": [
+        113,
+        11,
+        "exa.cortex_pb.CortexStepSendCommandInput"
+      ],
+      "system_message": [
+        114,
+        11,
+        "exa.cortex_pb.CortexStepSystemMessage"
+      ],
+      "wait": [
+        115,
+        11,
+        "exa.cortex_pb.CortexStepWait"
+      ],
+      "ki_insertion": [
+        129,
+        11,
+        "exa.cortex_pb.CortexStepKIInsertion"
+      ],
+      "invoke_subagent": [
+        143,
+        11,
+        "exa.cortex_pb.CortexStepInvokeSubagent"
+      ],
+      "rpc_action": [
+        152,
+        11,
+        "exa.cortex_pb.CortexStepRPCAction"
+      ],
+      "ask_question": [
+        154,
+        11,
+        "exa.cortex_pb.CortexStepAskQuestion"
+      ],
+      "directory_rules": [
+        156,
+        11,
+        "exa.cortex_pb.CortexStepDirectoryRules"
+      ],
+      "tool_search": [
+        157,
+        11,
+        "exa.cortex_pb.CortexStepToolSearch"
+      ],
+      "execute_notebook": [
+        150,
+        11,
+        "exa.cortex_pb.CortexStepExecuteNotebook"
+      ],
+      "read_notebook": [
+        144,
+        11,
+        "exa.cortex_pb.CortexStepReadNotebook"
+      ],
+      "edit_notebook": [
+        141,
+        11,
+        "exa.cortex_pb.CortexStepEditNotebook"
+      ],
+      "compile_applet": [
+        106,
+        11,
+        "exa.cortex_pb.CortexStepCompileApplet"
+      ],
+      "install_applet_dependencies": [
+        107,
+        11,
+        "exa.cortex_pb.CortexStepInstallAppletDependencies"
+      ],
+      "install_applet_package": [
+        108,
+        11,
+        "exa.cortex_pb.CortexStepInstallAppletPackage"
+      ],
+      "restart_dev_server": [
+        123,
+        11,
+        "exa.cortex_pb.CortexStepRestartDevServer"
+      ],
+      "lint_applet": [
+        126,
+        11,
+        "exa.cortex_pb.CortexStepLintApplet"
+      ],
+      "shell_exec": [
+        127,
+        11,
+        "exa.cortex_pb.CortexStepShellExec"
+      ],
+      "write_blob": [
+        142,
+        11,
+        "exa.cortex_pb.CortexStepWriteBlob"
+      ],
+      "set_up_firebase": [
+        121,
+        11,
+        "exa.cortex_pb.CortexStepSetUpFirebase"
+      ],
+      "deploy_firebase": [
+        124,
+        11,
+        "exa.cortex_pb.CortexStepDeployFirebase"
+      ],
+      "set_up_cloudsql": [
+        149,
+        11,
+        "exa.cortex_pb.CortexStepSetUpCloudSql"
+      ],
+      "cloudsql_update_schema": [
+        151,
+        11,
+        "exa.cortex_pb.CortexStepCloudSQLSchemaUpdate"
+      ],
+      "cloudsql_execute_sql": [
+        153,
+        11,
+        "exa.cortex_pb.CortexStepCloudSQLExecuteSQL"
+      ],
+      "agency_tool_call": [
+        116,
+        11,
+        "exa.cortex_pb.CortexStepAgencyToolCall"
+      ],
+      "cider_agent_dummy": [
+        117,
+        11,
+        "devtools.cider.agent.trajectory_steps.DummyStep"
+      ],
+      "propose_ai_comments": [
+        145,
+        11,
+        "devtools.cider.agent.trajectory_steps.ProposeAICommentsStep"
+      ],
+      "start_code_review": [
+        146,
+        11,
+        "devtools.cider.agent.trajectory_steps.StartCodeReviewStep"
+      ],
+      "build_cleaner": [
+        118,
+        11,
+        "devtools.cider.agent.trajectory_steps.BuildCleanerStep"
+      ],
+      "blaze_build_targets": [
+        119,
+        11,
+        "devtools.cider.agent.trajectory_steps.BuildTargetsStep"
+      ],
+      "blaze_test_targets": [
+        120,
+        11,
+        "devtools.cider.agent.trajectory_steps.TestTargetsStep"
+      ],
+      "moma": [
+        122,
+        11,
+        "devtools.cider.agent.trajectory_steps.MomaStep"
+      ],
+      "retrieve_content": [
+        130,
+        11,
+        "devtools.cider.agent.trajectory_steps.RetrieveContentStep"
+      ],
+      "critique": [
+        131,
+        11,
+        "devtools.cider.agent.trajectory_steps.CritiqueStep"
+      ],
+      "findings": [
+        132,
+        11,
+        "devtools.cider.agent.trajectory_steps.FindingsStep"
+      ],
+      "user_input": [
+        19,
+        11,
+        "exa.cortex_pb.CortexStepUserInput"
+      ],
+      "planner_response": [
+        20,
+        11,
+        "exa.cortex_pb.CortexStepPlannerResponse"
+      ],
+      "view_file": [
+        14,
+        11,
+        "exa.cortex_pb.CortexStepViewFile"
+      ],
+      "list_directory": [
+        15,
+        11,
+        "exa.cortex_pb.CortexStepListDirectory"
+      ],
+      "delete_directory": [
+        105,
+        11,
+        "exa.cortex_pb.CortexStepDeleteDirectory"
+      ],
+      "checkpoint": [
+        30,
+        11,
+        "exa.cortex_pb.CortexStepCheckpoint"
+      ],
+      "file_change": [
+        98,
+        11,
+        "exa.cortex_pb.CortexStepFileChange"
+      ],
+      "move": [
+        100,
+        11,
+        "exa.cortex_pb.CortexStepMove"
+      ],
+      "ephemeral_message": [
+        103,
+        11,
+        "exa.cortex_pb.CortexStepEphemeralMessage"
+      ],
+      "dummy": [
+        7,
+        11,
+        "exa.cortex_pb.CortexStepDummy"
+      ],
+      "mquery": [
+        9,
+        11,
+        "exa.cortex_pb.CortexStepMquery"
+      ],
+      "compile": [
+        16,
+        11,
+        "exa.cortex_pb.CortexStepCompile"
+      ],
+      "view_code_item": [
+        22,
+        11,
+        "exa.cortex_pb.CortexStepViewCodeItem"
+      ],
+      "view_content_chunk": [
+        41,
+        11,
+        "exa.cortex_pb.CortexStepViewContentChunk"
+      ],
+      "view_file_outline": [
+        58,
+        11,
+        "exa.cortex_pb.CortexStepViewFileOutline"
+      ],
+      "trajectory_search": [
+        72,
+        11,
+        "exa.cortex_pb.CortexStepTrajectorySearch"
+      ],
+      "task_boundary": [
+        93,
+        11,
+        "exa.cortex_pb.CortexStepTaskBoundary"
+      ],
+      "notify_user": [
+        94,
+        11,
+        "exa.cortex_pb.CortexStepNotifyUser"
+      ],
+      "workspace_api": [
+        136,
+        11,
+        "exa.cortex_pb.CortexStepWorkspaceAPI"
+      ],
+      "plan_input": [
+        8,
+        11,
+        "exa.cortex_pb.CortexStepPlanInput"
+      ],
+      "file_breakdown": [
+        21,
+        11,
+        "exa.cortex_pb.CortexStepFileBreakdown"
+      ],
+      "write_to_file": [
+        23,
+        11,
+        "exa.cortex_pb.CortexStepWriteToFile"
+      ],
+      "propose_code": [
+        32,
+        11,
+        "exa.cortex_pb.CortexStepProposeCode"
+      ],
+      "search_knowledge_base": [
+        35,
+        11,
+        "exa.cortex_pb.CortexStepSearchKnowledgeBase"
+      ],
+      "lookup_knowledge_base": [
+        39,
+        11,
+        "exa.cortex_pb.CortexStepLookupKnowledgeBase"
+      ],
+      "manager_feedback": [
+        48,
+        11,
+        "exa.cortex_pb.CortexStepManagerFeedback"
+      ],
+      "tool_call_proposal": [
+        49,
+        11,
+        "exa.cortex_pb.CortexStepToolCallProposal"
+      ],
+      "tool_call_choice": [
+        50,
+        11,
+        "exa.cortex_pb.CortexStepToolCallChoice"
+      ],
+      "trajectory_choice": [
+        52,
+        11,
+        "exa.cortex_pb.CortexStepTrajectoryChoice"
+      ],
+      "check_deploy_status": [
+        59,
+        11,
+        "exa.cortex_pb.CortexStepCheckDeployStatus"
+      ],
+      "post_pr_review": [
+        60,
+        11,
+        "exa.cortex_pb.CortexStepPostPrReview"
+      ],
+      "find_all_references": [
+        65,
+        11,
+        "exa.cortex_pb.CortexStepFindAllReferences"
+      ],
+      "brain_update": [
+        66,
+        11,
+        "exa.cortex_pb.CortexStepBrainUpdate"
+      ],
+      "read_terminal": [
+        77,
+        11,
+        "exa.cortex_pb.CortexStepReadTerminal"
+      ],
+      "run_extension_code": [
+        68,
+        11,
+        "exa.cortex_pb.CortexStepRunExtensionCode"
+      ],
+      "proposal_feedback": [
+        71,
+        11,
+        "exa.cortex_pb.CortexStepProposalFeedback"
+      ],
+      "retrieve_memory": [
+        43,
+        11,
+        "exa.cortex_pb.CortexStepRetrieveMemory"
+      ],
+      "memory": [
+        38,
+        11,
+        "exa.cortex_pb.CortexStepMemory"
+      ],
+      "open_browser_url": [
+        67,
+        11,
+        "exa.cortex_pb.CortexStepOpenBrowserUrl"
+      ],
+      "execute_browser_javascript": [
+        73,
+        11,
+        "exa.cortex_pb.CortexStepExecuteBrowserJavaScript"
+      ],
+      "list_browser_pages": [
+        74,
+        11,
+        "exa.cortex_pb.CortexStepListBrowserPages"
+      ],
+      "capture_browser_screenshot": [
+        75,
+        11,
+        "exa.cortex_pb.CortexStepCaptureBrowserScreenshot"
+      ],
+      "click_browser_pixel": [
+        76,
+        11,
+        "exa.cortex_pb.CortexStepClickBrowserPixel"
+      ],
+      "capture_browser_console_logs": [
+        78,
+        11,
+        "exa.cortex_pb.CortexStepCaptureBrowserConsoleLogs"
+      ],
+      "read_browser_page": [
+        79,
+        11,
+        "exa.cortex_pb.CortexStepReadBrowserPage"
+      ],
+      "browser_get_dom": [
+        80,
+        11,
+        "exa.cortex_pb.CortexStepBrowserGetDom"
+      ],
+      "browser_input": [
+        86,
+        11,
+        "exa.cortex_pb.CortexStepBrowserInput"
+      ],
+      "browser_move_mouse": [
+        87,
+        11,
+        "exa.cortex_pb.CortexStepBrowserMoveMouse"
+      ],
+      "browser_select_option": [
+        88,
+        11,
+        "exa.cortex_pb.CortexStepBrowserSelectOption"
+      ],
+      "browser_scroll_up": [
+        89,
+        11,
+        "exa.cortex_pb.CortexStepBrowserScrollUp"
+      ],
+      "browser_scroll_down": [
+        90,
+        11,
+        "exa.cortex_pb.CortexStepBrowserScrollDown"
+      ],
+      "browser_click_element": [
+        91,
+        11,
+        "exa.cortex_pb.CortexStepBrowserClickElement"
+      ],
+      "browser_list_network_requests": [
+        137,
+        11,
+        "exa.cortex_pb.CortexStepBrowserListNetworkRequests"
+      ],
+      "browser_get_network_request": [
+        138,
+        11,
+        "exa.cortex_pb.CortexStepBrowserGetNetworkRequest"
+      ],
+      "browser_press_key": [
+        92,
+        11,
+        "exa.cortex_pb.CortexStepBrowserPressKey"
+      ],
+      "browser_subagent": [
+        97,
+        11,
+        "exa.cortex_pb.CortexStepBrowserSubagent"
+      ],
+      "knowledge_generation": [
+        102,
+        11,
+        "exa.cortex_pb.CortexStepKnowledgeGeneration"
+      ],
+      "browser_scroll": [
+        101,
+        11,
+        "exa.cortex_pb.CortexStepBrowserScroll"
+      ],
+      "browser_resize_window": [
+        109,
+        11,
+        "exa.cortex_pb.CortexStepBrowserResizeWindow"
+      ],
+      "browser_drag_pixel_to_pixel": [
+        110,
+        11,
+        "exa.cortex_pb.CortexStepBrowserDragPixelToPixel"
+      ],
+      "browser_mouse_wheel": [
+        125,
+        11,
+        "exa.cortex_pb.CortexStepBrowserMouseWheel"
+      ],
+      "browser_mouse_up": [
+        134,
+        11,
+        "exa.cortex_pb.CortexStepBrowserMouseUp"
+      ],
+      "browser_mouse_down": [
+        135,
+        11,
+        "exa.cortex_pb.CortexStepBrowserMouseDown"
+      ],
+      "browser_refresh_page": [
+        139,
+        11,
+        "exa.cortex_pb.CortexStepBrowserRefreshPage"
+      ],
+      "attachments": [
+        155,
+        11,
+        "google.protobuf.Any"
+      ],
+      "user_annotations": [
+        69,
+        11,
+        "exa.cortex_pb.UserStepAnnotations"
+      ],
+      "subtrajectory": [
+        6,
+        11,
+        "gemini_coder.Trajectory"
+      ],
+      "generic_step": [
+        159,
+        11,
+        "gemini_coder.Step"
+      ]
+    },
+    "exa.cortex_pb.CortexStepMetadata": {
+      "sensitivity_level": [
+        39,
+        14,
+        "exa.cortex_pb.SensitivityLevel"
+      ],
+      "step_generation_version": [
+        21,
+        13,
+        ""
+      ],
+      "created_at": [
+        1,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "viewable_at": [
+        6,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "finished_generating_at": [
+        7,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "last_completed_chunk_at": [
+        22,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "started_at": [
+        32,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "completed_at": [
+        8,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "source": [
+        3,
+        14,
+        "exa.cortex_pb.CortexStepSource"
+      ],
+      "tool_call": [
+        4,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ],
+      "modified_tool_call": [
+        29,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ],
+      "arguments_order": [
+        5,
+        9,
+        ""
+      ],
+      "model_usage": [
+        9,
+        11,
+        "exa.codeium_common_pb.ModelUsageStats"
+      ],
+      "retry_infos": [
+        28,
+        11,
+        "exa.cortex_pb.RetryInfo"
+      ],
+      "model_cost": [
+        10,
+        2,
+        ""
+      ],
+      "generator_model": [
+        11,
+        14,
+        "exa.codeium_common_pb.Model"
+      ],
+      "requested_model": [
+        13,
+        11,
+        "exa.codeium_common_pb.ModelOrAlias"
+      ],
+      "model_info": [
+        24,
+        11,
+        "exa.codeium_common_pb.ModelInfo"
+      ],
+      "execution_id": [
+        12,
+        9,
+        ""
+      ],
+      "flow_credits_used": [
+        14,
+        5,
+        ""
+      ],
+      "prompt_credits_used": [
+        15,
+        5,
+        ""
+      ],
+      "non_standard_credit_reasons": [
+        18,
+        14,
+        "exa.cortex_pb.CortexStepCreditReason"
+      ],
+      "tool_call_choices": [
+        16,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ],
+      "tool_call_choice_reason": [
+        17,
+        9,
+        ""
+      ],
+      "cortex_request_source": [
+        19,
+        14,
+        "exa.cortex_pb.CortexRequestSource"
+      ],
+      "tool_call_output_tokens": [
+        23,
+        5,
+        ""
+      ],
+      "source_trajectory_step_info": [
+        20,
+        11,
+        "exa.cortex_pb.SourceTrajectoryStepInfo"
+      ],
+      "snapshot_metadata": [
+        25,
+        11,
+        "exa.cortex_pb.SnapshotMetadata"
+      ],
+      "internal_metadata": [
+        26,
+        11,
+        "exa.cortex_pb.CortexStepInternalMetadata"
+      ],
+      "wait_for_previous_tools": [
+        27,
+        8,
+        ""
+      ],
+      "tool_summary": [
+        30,
+        9,
+        ""
+      ],
+      "tool_action": [
+        31,
+        9,
+        ""
+      ],
+      "is_interrupting_step": [
+        33,
+        8,
+        ""
+      ],
+      "pre_tool_hook_results": [
+        34,
+        11,
+        "exa.hooks_pb.PreToolHookResult"
+      ],
+      "model_api_content_id": [
+        35,
+        9,
+        ""
+      ],
+      "data_access": [
+        36,
+        11,
+        "exa.cortex_pb.DataAccessMetadata"
+      ],
+      "remote_control_details": [
+        37,
+        11,
+        "exa.codeium_common_pb.RemoteControlDetails"
+      ],
+      "tool_source": [
+        38,
+        14,
+        "exa.cortex_pb.CortexComponentSource"
+      ]
+    },
+    "exa.codeium_common_pb.ChatToolCall": {
+      "id": [
+        1,
+        9,
+        ""
+      ],
+      "name": [
+        2,
+        9,
+        ""
+      ],
+      "arguments_json": [
+        3,
+        9,
+        ""
+      ],
+      "invalid_json_str": [
+        4,
+        9,
+        ""
+      ],
+      "invalid_json_err": [
+        5,
+        9,
+        ""
+      ],
+      "thought_signature": [
+        6,
+        9,
+        ""
+      ],
+      "thinking_signature": [
+        7,
+        12,
+        ""
+      ],
+      "original_arguments_json": [
+        8,
+        9,
+        ""
+      ],
+      "original_name": [
+        9,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.CortexStepUserInput": {
+      "items": [
+        3,
+        11,
+        "exa.codeium_common_pb.TextOrScopeItem"
+      ],
+      "user_response": [
+        2,
+        9,
+        ""
+      ],
+      "active_user_state": [
+        4,
+        11,
+        "exa.context_module_pb.ContextModuleResult"
+      ],
+      "artifact_comments": [
+        7,
+        11,
+        "exa.codeium_common_pb.ArtifactComment"
+      ],
+      "file_diff_comments": [
+        10,
+        11,
+        "exa.codeium_common_pb.FileDiffComment"
+      ],
+      "file_comments": [
+        11,
+        11,
+        "exa.codeium_common_pb.FileComment"
+      ],
+      "client_type": [
+        8,
+        14,
+        "exa.chat_client_server_pb.ChatClientRequestStreamClientType"
+      ],
+      "user_config": [
+        12,
+        11,
+        "exa.cortex_pb.CascadeConfig"
+      ],
+      "last_user_config": [
+        13,
+        11,
+        "exa.cortex_pb.CascadeConfig"
+      ],
+      "side_channels": [
+        15,
+        11,
+        "google.protobuf.Any"
+      ],
+      "tags": [
+        16,
+        9,
+        ""
+      ],
+      "user_identity": [
+        17,
+        11,
+        "exa.cortex_pb.UserIdentity"
+      ],
+      "user_agent_spec": [
+        18,
+        11,
+        "exa.cortex_pb.CustomAgentSpec"
+      ],
+      "media": [
+        9,
+        11,
+        "exa.codeium_common_pb.Media"
+      ],
+      "is_queued_message": [
+        6,
+        8,
+        ""
+      ],
+      "query": [
+        1,
+        9,
+        ""
+      ],
+      "images": [
+        5,
+        11,
+        "exa.codeium_common_pb.ImageData"
+      ]
+    },
+    "exa.codeium_common_pb.TextOrScopeItem": {
+      "text": [
+        1,
+        9,
+        ""
+      ],
+      "item": [
+        2,
+        11,
+        "exa.codeium_common_pb.ContextScopeItem"
+      ]
+    },
+    "exa.cortex_pb.CortexStepPlannerResponse": {
+      "response": [
+        1,
+        9,
+        ""
+      ],
+      "modified_response": [
+        8,
+        9,
+        ""
+      ],
+      "thinking": [
+        3,
+        9,
+        ""
+      ],
+      "raw_thinking": [
+        16,
+        9,
+        ""
+      ],
+      "signature": [
+        4,
+        9,
+        ""
+      ],
+      "thinking_signature": [
+        14,
+        12,
+        ""
+      ],
+      "thinking_redacted": [
+        5,
+        8,
+        ""
+      ],
+      "message_id": [
+        6,
+        9,
+        ""
+      ],
+      "provider_assigned_message_id": [
+        15,
+        9,
+        ""
+      ],
+      "tool_calls": [
+        7,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ],
+      "knowledge_base_items": [
+        2,
+        11,
+        "exa.codeium_common_pb.KnowledgeBaseItemWithMetadata"
+      ],
+      "thinking_duration": [
+        11,
+        11,
+        "google.protobuf.Duration"
+      ],
+      "stop_reason": [
+        12,
+        14,
+        "exa.codeium_common_pb.StopReason"
+      ],
+      "recitation_metadata": [
+        13,
+        11,
+        "exa.codeium_common_pb.RecitationMetadata"
+      ],
+      "grounding_metadata": [
+        19,
+        11,
+        "exa.codeium_common_pb.GroundingMetadata"
+      ],
+      "side_channels": [
+        17,
+        11,
+        "google.protobuf.Any"
+      ],
+      "passback_context": [
+        18,
+        11,
+        "google.protobuf.Any"
+      ]
+    },
+    "exa.cortex_pb.CortexStepSystemMessage": {
+      "message": [
+        1,
+        9,
+        ""
+      ],
+      "render_info": [
+        2,
+        11,
+        "exa.cortex_pb.StepRenderInfo"
+      ],
+      "event_type": [
+        3,
+        9,
+        ""
+      ],
+      "agent_message": [
+        4,
+        11,
+        "exa.cortex_pb.AgentMessage"
+      ],
+      "metadata": [
+        5,
+        11,
+        "exa.cortex_pb.CortexStepSystemMessage.MetadataEntry"
+      ],
+      "media": [
+        6,
+        11,
+        "exa.codeium_common_pb.Media"
+      ]
+    },
+    "exa.cortex_pb.AgentMessage": {
+      "id": [
+        1,
+        9,
+        ""
+      ],
+      "recipient": [
+        2,
+        9,
+        ""
+      ],
+      "sender": [
+        3,
+        9,
+        ""
+      ],
+      "priority": [
+        5,
+        14,
+        "exa.cortex_pb.MessagePriority"
+      ],
+      "timestamp": [
+        6,
+        11,
+        "google.protobuf.Timestamp"
+      ],
+      "render_details": [
+        10,
+        11,
+        "exa.cortex_pb.MessageRenderDetails"
+      ],
+      "hide_from_user": [
+        11,
+        8,
+        ""
+      ],
+      "content": [
+        4,
+        9,
+        ""
+      ],
+      "step_payload": [
+        9,
+        12,
+        ""
+      ],
+      "source_metadata": [
+        12,
+        11,
+        "exa.cortex_pb.SourceMetadata"
+      ],
+      "delivery_strategy": [
+        13,
+        14,
+        "exa.cortex_pb.MessageDeliveryStrategy"
+      ]
+    },
+    "exa.cortex_pb.CortexStepGeneric": {
+      "args": [
+        1,
+        11,
+        "exa.cortex_pb.CortexStepGeneric.ArgsEntry"
+      ],
+      "result": [
+        2,
+        11,
+        "exa.cortex_pb.GenericStepResult"
+      ]
+    },
+    "exa.cortex_pb.CortexStepGeneric.ArgsEntry": {
+      "key": [
+        1,
+        9,
+        ""
+      ],
+      "value": [
+        2,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.GenericStepResult": {
+      "result": [
+        1,
+        9,
+        ""
+      ],
+      "media": [
+        4,
+        11,
+        "exa.codeium_common_pb.Media"
+      ],
+      "full_output_uri": [
+        7,
+        9,
+        ""
+      ],
+      "payload": [
+        6,
+        11,
+        "google.protobuf.Any"
+      ],
+      "step_render_info": [
+        3,
+        11,
+        "exa.cortex_pb.StepRenderInfo"
+      ],
+      "metadata": [
+        2,
+        11,
+        "exa.cortex_pb.GenericStepResult.MetadataEntry"
+      ],
+      "data": [
+        5,
+        11,
+        "exa.cortex_pb.GenericStepResult.DataEntry"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo": {
+      "title": [
+        1,
+        9,
+        ""
+      ],
+      "title_prefix": [
+        5,
+        9,
+        ""
+      ],
+      "markdown": [
+        2,
+        9,
+        ""
+      ],
+      "hidden": [
+        4,
+        8,
+        ""
+      ],
+      "icon": [
+        6,
+        9,
+        ""
+      ],
+      "aggregation_key": [
+        7,
+        9,
+        ""
+      ],
+      "progress": [
+        8,
+        11,
+        "exa.cortex_pb.StepRenderInfo.StepProgress"
+      ],
+      "title_parts": [
+        9,
+        11,
+        "exa.cortex_pb.StepRenderInfo.TitlePart"
+      ],
+      "content_blocks": [
+        10,
+        11,
+        "exa.cortex_pb.StepRenderInfo.ContentBlock"
+      ]
+    },
+    "exa.cortex_pb.CortexStepInvokeSubagent": {
+      "subagents": [
+        9,
+        11,
+        "exa.cortex_pb.SubagentSpec"
+      ],
+      "task_mode": [
+        11,
+        8,
+        ""
+      ],
+      "results": [
+        10,
+        11,
+        "exa.cortex_pb.SubagentResult"
+      ],
+      "subagent_name": [
+        1,
+        9,
+        ""
+      ],
+      "prompt": [
+        2,
+        9,
+        ""
+      ],
+      "conversation_id": [
+        5,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.SubagentSpec": {
+      "type_name": [
+        1,
+        9,
+        ""
+      ],
+      "role": [
+        2,
+        9,
+        ""
+      ],
+      "initial_prompt": [
+        3,
+        9,
+        ""
+      ],
+      "inherit": [
+        4,
+        8,
+        ""
+      ],
+      "branch": [
+        5,
+        9,
+        ""
+      ],
+      "workspace_uri": [
+        6,
+        9,
+        ""
+      ],
+      "share": [
+        10,
+        9,
+        ""
+      ],
+      "model": [
+        7,
+        14,
+        "exa.codeium_common_pb.Model"
+      ],
+      "model_tier": [
+        8,
+        14,
+        "exa.cortex_pb.ModelTier"
+      ],
+      "run_as_task": [
+        9,
+        8,
+        ""
+      ],
+      "fork": [
+        11,
+        8,
+        ""
+      ]
+    },
+    "exa.cortex_pb.SubagentResult": {
+      "conversation_id": [
+        1,
+        9,
+        ""
+      ],
+      "log_absolute_uri": [
+        2,
+        9,
+        ""
+      ],
+      "workspace_uris": [
+        3,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.ToolSourceMetadata": {
+      "conversation_id": [
+        1,
+        9,
+        ""
+      ],
+      "step_index": [
+        2,
+        5,
+        ""
+      ],
+      "tool_call": [
+        3,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ]
+    },
+    "exa.cortex_pb.SourceMetadata": {
+      "tool": [
+        1,
+        11,
+        "exa.cortex_pb.ToolSourceMetadata"
+      ],
+      "sidecar": [
+        2,
+        11,
+        "exa.cortex_pb.SidecarCommandSource"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.StepProgress": {
+      "progress": [
+        1,
+        1,
+        ""
+      ],
+      "progress_total": [
+        2,
+        1,
+        ""
+      ],
+      "progress_message": [
+        3,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.FileRef": {
+      "uri": [
+        1,
+        9,
+        ""
+      ],
+      "start_line": [
+        2,
+        5,
+        ""
+      ],
+      "end_line": [
+        3,
+        5,
+        ""
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.FileDiffRef": {
+      "uri": [
+        1,
+        9,
+        ""
+      ],
+      "diff_stats": [
+        2,
+        11,
+        "exa.cortex_pb.DiffStats"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.TitlePart": {
+      "text": [
+        1,
+        9,
+        ""
+      ],
+      "file": [
+        2,
+        11,
+        "exa.cortex_pb.StepRenderInfo.FileRef"
+      ],
+      "badge": [
+        3,
+        11,
+        "exa.cortex_pb.StepRenderInfo.Badge"
+      ],
+      "file_diff": [
+        4,
+        11,
+        "exa.cortex_pb.StepRenderInfo.FileDiffRef"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.MediaRef": {
+      "uri": [
+        1,
+        9,
+        ""
+      ],
+      "mime_type": [
+        2,
+        9,
+        ""
+      ],
+      "alt": [
+        3,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.TerminalBlock": {
+      "command": [
+        1,
+        9,
+        ""
+      ],
+      "cwd": [
+        2,
+        9,
+        ""
+      ],
+      "exit_code": [
+        3,
+        5,
+        ""
+      ],
+      "output": [
+        4,
+        9,
+        ""
+      ],
+      "num_lines_above": [
+        5,
+        5,
+        ""
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.AgentRef": {
+      "conversation_id": [
+        1,
+        9,
+        ""
+      ],
+      "title": [
+        2,
+        9,
+        ""
+      ],
+      "subtitle": [
+        3,
+        9,
+        ""
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.StepBlock": {
+      "render_info": [
+        1,
+        11,
+        "exa.cortex_pb.StepRenderInfo"
+      ],
+      "status": [
+        2,
+        14,
+        "exa.cortex_pb.CortexStepStatus"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.ContentBlock": {
+      "markdown": [
+        1,
+        9,
+        ""
+      ],
+      "media": [
+        2,
+        11,
+        "exa.cortex_pb.StepRenderInfo.MediaRef"
+      ],
+      "terminal": [
+        3,
+        11,
+        "exa.cortex_pb.StepRenderInfo.TerminalBlock"
+      ],
+      "agent": [
+        4,
+        11,
+        "exa.cortex_pb.StepRenderInfo.AgentRef"
+      ],
+      "step": [
+        5,
+        11,
+        "exa.cortex_pb.StepRenderInfo.StepBlock"
+      ]
+    },
+    "exa.cortex_pb.StepRenderInfo.Badge": {
+      "icon": [
+        1,
+        9,
+        ""
+      ],
+      "label": [
+        2,
+        9,
+        ""
+      ],
+      "tooltip": [
+        3,
+        9,
+        ""
+      ]
+    },
+    "google.protobuf.Any": {
+      "type_url": [
+        1,
+        9,
+        ""
+      ],
+      "value": [
+        2,
+        12,
+        ""
+      ]
+    },
+    "exa.cortex_pb.CortexStepGeneratorMetadata": {
+      "step_indices": [
+        2,
+        13,
+        ""
+      ],
+      "chat_model": [
+        1,
+        11,
+        "exa.cortex_pb.ChatModelMetadata"
+      ],
+      "injected": [
+        7,
+        11,
+        "exa.cortex_pb.InjectedResponseMetadata"
+      ],
+      "planner_config": [
+        3,
+        11,
+        "exa.cortex_pb.CascadePlannerConfig"
+      ],
+      "execution_id": [
+        4,
+        9,
+        ""
+      ],
+      "error": [
+        5,
+        9,
+        ""
+      ],
+      "mendel_experiment_ids": [
+        8,
+        5,
+        ""
+      ],
+      "prompt_debug_str": [
+        9,
+        9,
+        ""
+      ],
+      "has_ever_used_non_google_model": [
+        10,
+        8,
+        ""
+      ],
+      "sensitivity_level": [
+        11,
+        14,
+        "exa.cortex_pb.SensitivityLevel"
+      ]
+    },
+    "exa.cortex_pb.ChatModelMetadata": {
+      "system_prompt": [
+        1,
+        9,
+        ""
+      ],
+      "message_prompts": [
+        2,
+        11,
+        "exa.chat_pb.ChatMessagePrompt"
+      ],
+      "message_metadata": [
+        10,
+        11,
+        "exa.cortex_pb.MessagePromptMetadata"
+      ],
+      "model": [
+        3,
+        14,
+        "exa.codeium_common_pb.Model"
+      ],
+      "usage": [
+        4,
+        11,
+        "exa.codeium_common_pb.ModelUsageStats"
+      ],
+      "model_cost": [
+        5,
+        2,
+        ""
+      ],
+      "tool_choice": [
+        7,
+        11,
+        "exa.chat_pb.ChatToolChoice"
+      ],
+      "tools": [
+        8,
+        11,
+        "exa.chat_pb.ChatToolDefinition"
+      ],
+      "chat_start_metadata": [
+        9,
+        11,
+        "exa.cortex_pb.ChatStartMetadata"
+      ],
+      "time_to_first_token": [
+        11,
+        11,
+        "google.protobuf.Duration"
+      ],
+      "streaming_duration": [
+        12,
+        11,
+        "google.protobuf.Duration"
+      ],
+      "credit_cost": [
+        13,
+        5,
+        ""
+      ],
+      "retries": [
+        14,
+        13,
+        ""
+      ],
+      "completion_config": [
+        15,
+        11,
+        "exa.codeium_common_pb.CompletionConfiguration"
+      ],
+      "prompt_sections": [
+        16,
+        11,
+        "exa.cortex_pb.PromptSection"
+      ],
+      "retry_infos": [
+        17,
+        11,
+        "exa.cortex_pb.RetryInfo"
+      ],
+      "consumed_credits": [
+        18,
+        11,
+        "google.internal.cloud.code.v1internal.Credits"
+      ],
+      "response_model": [
+        19,
+        9,
+        ""
+      ],
+      "response_model_full": [
+        22,
+        9,
+        ""
+      ],
+      "custom_metadata": [
+        20,
+        11,
+        "exa.cortex_pb.ChatModelMetadata.CustomMetadataEntry"
+      ],
+      "model_display_name": [
+        21,
+        9,
+        ""
+      ],
+      "last_cache_index": [
+        6,
+        13,
+        ""
+      ]
+    },
+    "exa.chat_pb.ChatMessagePrompt": {
+      "message_id": [
+        1,
+        9,
+        ""
+      ],
+      "source": [
+        2,
+        14,
+        "exa.codeium_common_pb.ChatMessageSource"
+      ],
+      "prompt": [
+        3,
+        9,
+        ""
+      ],
+      "prompt_struct": [
+        25,
+        11,
+        "genai.Struct"
+      ],
+      "num_tokens": [
+        4,
+        13,
+        ""
+      ],
+      "safe_for_code_telemetry": [
+        5,
+        8,
+        ""
+      ],
+      "tool_calls": [
+        6,
+        11,
+        "exa.codeium_common_pb.ChatToolCall"
+      ],
+      "tool_call_id": [
+        7,
+        9,
+        ""
+      ],
+      "prompt_cache_options": [
+        8,
+        11,
+        "exa.chat_pb.PromptCacheOptions"
+      ],
+      "tool_result_is_error": [
+        9,
+        8,
+        ""
+      ],
+      "images": [
+        10,
+        11,
+        "exa.codeium_common_pb.ImageData"
+      ],
+      "media": [
+        19,
+        11,
+        "exa.codeium_common_pb.Media"
+      ],
+      "thinking": [
+        11,
+        9,
+        ""
+      ],
+      "raw_thinking": [
+        17,
+        9,
+        ""
+      ],
+      "signature": [
+        12,
+        9,
+        ""
+      ],
+      "thinking_signature": [
+        20,
+        12,
+        ""
+      ],
+      "thinking_redacted": [
+        13,
+        8,
+        ""
+      ],
+      "prompt_annotation_ranges": [
+        14,
+        11,
+        "exa.codeium_common_pb.PromptAnnotationRange"
+      ],
+      "step_idx": [
+        18,
+        5,
+        ""
+      ],
+      "merged_step_idxs": [
+        26,
+        5,
+        ""
+      ],
+      "provider_assigned_message_id": [
+        21,
+        9,
+        ""
+      ],
+      "side_channels": [
+        22,
+        11,
+        "google.protobuf.Any"
+      ],
+      "passback_context": [
+        24,
+        11,
+        "google.protobuf.Any"
+      ],
+      "telemetry_redacted": [
+        27,
+        8,
+        ""
+      ]
+    },
+    "exa.cortex_pb.MessagePromptMetadata": {
+      "message_index": [
+        1,
+        13,
+        ""
+      ],
+      "segment_index": [
+        2,
+        13,
+        ""
+      ]
+    },
+    "exa.cortex_pb.ExecutorMetadata": {
+      "termination_reason": [
+        1,
+        14,
+        "exa.cortex_pb.ExecutorTerminationReason"
+      ],
+      "num_generator_invocations": [
+        2,
+        5,
+        ""
+      ],
+      "last_step_idx": [
+        3,
+        5,
+        ""
+      ],
+      "proceeded_with_auto_continue": [
+        4,
+        8,
+        ""
+      ],
+      "num_forced_invocations": [
+        5,
+        5,
+        ""
+      ],
+      "segment_records": [
+        6,
+        11,
+        "exa.codeium_common_pb.MetricsRecord"
+      ],
+      "trajectory_records": [
+        7,
+        11,
+        "exa.codeium_common_pb.MetricsRecord"
+      ],
+      "gen_svc_request": [
+        8,
+        11,
+        "google.protobuf.Any"
+      ],
+      "execution_id": [
+        9,
+        9,
+        ""
+      ],
+      "cascade_config": [
+        10,
+        11,
+        "exa.cortex_pb.CascadeConfig"
+      ],
+      "mendel_experiment_ids": [
+        11,
+        5,
+        ""
+      ],
+      "execution_error": [
+        12,
+        9,
+        ""
+      ],
+      "has_ever_used_non_google_model": [
+        13,
+        8,
+        ""
+      ],
+      "before_snapshot": [
+        14,
+        11,
+        "exa.cortex_pb.SnapshotMetadata"
+      ],
+      "after_snapshot": [
+        15,
+        11,
+        "exa.cortex_pb.SnapshotMetadata"
+      ],
+      "agent_config_resolution": [
+        16,
+        11,
+        "exa.cortex_pb.AgentConfigResolution"
+      ],
+      "request_override_config": [
+        17,
+        11,
+        "exa.cortex_pb.CascadeConfig"
+      ],
+      "loaded_customizations": [
+        18,
+        11,
+        "exa.cortex_pb.LoadedCustomizations"
+      ]
+    }
+  }
+}

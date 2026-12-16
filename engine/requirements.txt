@@ -1,0 +1,22 @@
+mcp>=2,<3
+-r requirements-rdp.txt
+pywebview>=5
+selenium>=4.26,<5
+pymupdf>=1.24
+pillow>=10
+python-docx>=1.1
+python-pptx>=1.0
+pypandoc-binary==1.17
+openpyxl>=3.1
+faster-whisper>=1.2.1,<2
+# faster-whisper's decoder passes metadata_errors to av.open; PyAV 19 removed it.
+av>=11,<19
+mlx-whisper>=0.4.3,<0.5; sys_platform == "darwin" and platform_machine == "arm64"
+quickjs>=1.19.4,<2
+jupyter_client>=8.6,<9
+tornado>=6.3,<7
+ipykernel>=6.29,<8
+psutil>=5.9
+regex; python_version < "3.15"
+ptyprocess>=0.7,<1; os_name != "nt"
+pywinpty>=2,<4; os_name == "nt"
