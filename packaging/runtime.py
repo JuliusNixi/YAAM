@@ -85,8 +85,8 @@ def install(resources, target):
         if cache.is_dir():
             shutil.rmtree(cache)
     # No writes to application resources at startup, even from MCP children.
-    (packages / "yaam-runtime.pth").write_text("import sys; sys.dont_write_bytecode = True\n", encoding="ascii")
-    subprocess.run([str(python), "-I", "-c",
+    (packages / "00-yaam-runtime.pth").write_text("import sys; sys.dont_write_bytecode = True\n", encoding="ascii")
+    subprocess.run([str(python), "-I", "-B", "-c",
                     "import sys, pathlib; assert pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.argv[1]).resolve(); "
                     "assert sys.dont_write_bytecode; print(sys.version)", str(prefix)], check=True)
 

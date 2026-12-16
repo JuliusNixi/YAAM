@@ -7,6 +7,11 @@ const { root, manifest, safeFile, sourceFiles, appFiles } = require('../packagin
 const { names } = require('../packaging/checksums.cjs');
 const { windowsAppId } = require('../src/main/desktop-identity');
 
+test('Linux can inventory its running process before quitting', { skip: process.platform !== 'linux' }, async () => {
+  const { createAppProcesses } = require('../src/main/app-processes');
+  await createAppProcesses({ env: { ...process.env } }).capture();
+});
+
 test('only explicit release inputs are selected, with no machine-specific files', () => {
   const sources = sourceFiles();
   assert.equal(sources.length, new Set(sources.map(key => key.toLowerCase())).size);
@@ -76,4 +81,16 @@ test('the source checkout keeps its development interpreter and CLI environment'
   assert.equal(original.PYTHONPATH, process.env.PYTHONPATH);
   assert.equal(cliEnv({ engineRoot: ROOT, project: true }).PYTHONPATH,
     [ROOT, original.PYTHONPATH].filter(Boolean).join(path.delimiter));
+});
+
+test('bundled streams preserve caller settings while isolating the Python runtime', () => {
+  const { bundledPythonEnv } = require('../src/shared/connectors');
+  const source = { PythonHome: 'bad', PYTHONPATH: 'other', VIRTUAL_ENV: 'dev', PYTHONUNBUFFERED: '1' };
+  const env = bundledPythonEnv(source, root);
+  assert.equal(env.PYTHONPATH, root);
+  assert.equal(env.PYTHONDONTWRITEBYTECODE, '1');
+  assert.equal(env.PYTHONSAFEPATH, '1');
+  assert.equal(env.PYTHONUNBUFFERED, '1');
+  assert.ok(!('PythonHome' in env || 'VIRTUAL_ENV' in env));
+  assert.equal(source.PYTHONPATH, 'other');
 });

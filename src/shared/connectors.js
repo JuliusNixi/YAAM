@@ -22,6 +22,19 @@ function cliSearchPath() {
   return [...extra, current].filter(Boolean).join(path.delimiter);
 }
 
+// A stream (clock, notebook, snippet, etc.) can supply its own environment.
+// Apply these settings after that choice without modifying the caller's env.
+function bundledPythonEnv(source, engineRoot) {
+  const env = { ...source };
+  for (const key of Object.keys(env)) {
+    if (/^(PYTHON(HOME|PATH|USERBASE|PYCACHEPREFIX|NOUSERSITE|SAFEPATH|DONTWRITEBYTECODE|UTF8)|__PYVENV_LAUNCHER__|VIRTUAL_ENV)$/i.test(key)) delete env[key];
+  }
+  return Object.assign(env, {
+    PYTHONPATH: engineRoot, PYTHONNOUSERSITE: "1", PYTHONSAFEPATH: "1",
+    PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1", YAAM_RENDER_NODE: process.execPath,
+  });
+}
+
 function cliEnv({ engineRoot, project } = {}) {
   const env = {
     ...process.env,
@@ -31,13 +44,7 @@ function cliEnv({ engineRoot, project } = {}) {
   if (engineRoot && require("../../package.json").yaamBundledRuntime === true) {
     // Neither an activated venv nor a project's working directory may
     // redirect the installed interpreter to a different engine or module.
-    for (const key of Object.keys(env)) {
-      if (/^(PYTHON(HOME|PATH|USERBASE|PYCACHEPREFIX)|__PYVENV_LAUNCHER__|VIRTUAL_ENV)$/i.test(key)) delete env[key];
-    }
-    Object.assign(env, {
-      PYTHONPATH: engineRoot, PYTHONNOUSERSITE: "1", PYTHONSAFEPATH: "1",
-      PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1", YAAM_RENDER_NODE: process.execPath,
-    });
+    return bundledPythonEnv(env, engineRoot);
   } else if (project && engineRoot) {
     env.PYTHONPATH = [engineRoot, env.PYTHONPATH].filter(Boolean).join(path.delimiter);
   }
@@ -369,6 +376,7 @@ function connectorFailureNotice(failures, titleFor, translate) {
 }
 
 module.exports = {
+  bundledPythonEnv,
   checkCliInstallation,
   cliEnv,
   clearProviderUsage,

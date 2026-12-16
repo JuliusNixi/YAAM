@@ -28,7 +28,7 @@ const suiteArgs = liveAudit
   : ['discover', '-s', 'tests', '-p', 'test_*.py'];
 const env = { ...process.env };
 if (liveAudit) env.YAAM_RUN_ANTIGRAVITY_SLASH_LIVE = '1';
-const result = spawnSync(python, [...warningArgs, "-m", "unittest", ...suiteArgs], {
+const result = spawnSync(python, ["-B", ...warningArgs, "-m", "unittest", ...suiteArgs], {
   env,
   cwd: path.join(__dirname, ".."), stdio: "inherit",
 });

@@ -1,5 +1,5 @@
 """Produce a native installer from a clean staging directory."""
-import os
+from itertools import chain
 from pathlib import Path
 import plistlib
 import shutil
@@ -48,10 +48,15 @@ def macos(bundle, artifacts, version, arch):
         run("codesign", "--force", "--sign", "-", "--timestamp=none", path,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
-    # Keep valid upstream signatures on the embedded runtime. Ad hoc seals
-    # cover locally compiled native modules and rebranded Electron helpers.
-    for file in resources.rglob("*"):
+    # Sign from the inside out. Intel Electron also ships unsigned tools
+    # inside its frameworks, e.g. app_shim_loader and chrome_crashpad_handler.
+    # Preserve valid upstream signatures. The bundle passes below sign each
+    # framework's main library and each app's main executable.
+    for file in chain(resources.rglob("*"), frameworks.rglob("*")):
         if file.is_symlink() or not file.is_file():
+            continue
+        if file.is_relative_to(frameworks) and (file.parent.name == "MacOS" or
+                                                 file.parent.parent.name == "Versions"):
             continue
         if file.suffix not in (".node", ".dylib", ".so") and not file.stat().st_mode & stat.S_IXUSR:
             continue
@@ -104,7 +109,7 @@ Categories=Development;IDE;
         "libgtk-3-0t64", "libglib2.0-0t64", "libx11-6", "libx11-xcb1", "libxcb1", "libxcomposite1",
         "libxdamage1", "libxext6", "libxfixes3", "libxkbcommon0", "libxrandr2", "libxss1", "libxtst6",
         "libnotify4", "libsecret-1-0", "libgomp1", "libarchive13t64", "libcairo2", "libgirepository-1.0-1",
-        "gir1.2-gtk-3.0", "gir1.2-webkit2-4.1", "ca-certificates", "xdg-utils",
+        "gir1.2-gtk-3.0", "gir1.2-webkit2-4.1", "ca-certificates", "xdg-utils", "procps",
     ]
     (tree / "DEBIAN/control").write_text(f"""Package: yaam
 Version: {version}
@@ -125,7 +130,7 @@ Description: Desktop workspace for AI agents
 
 
 def windows(bundle, artifacts, version, arch):
-    run("powershell.exe", "-NoProfile", "-NonInteractive", "-File", HERE / "windows.ps1",
+    run("pwsh.exe", "-NoProfile", "-NonInteractive", "-File", HERE / "windows.ps1",
         "-Stage", bundle, "-Artifacts", artifacts, "-Version", version)
 
 

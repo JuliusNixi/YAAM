@@ -59,9 +59,10 @@ jobs:
           trap - EXIT
           codesign --verify --deep --strict "$bundle"
           export PATH="$bundle/Contents/Resources/python/bin:$PATH"
-          npm test
+          PYTHONDONTWRITEBYTECODE=1 npm test
+          codesign --verify --deep --strict --verbose=2 "$bundle"
           node packaging/smoke.cjs "$bundle"
-          codesign --verify --deep --strict "$bundle"
+          codesign --verify --deep --strict --verbose=2 "$bundle"
       - name: Install, test and uninstall on Windows
         if: runner.os == 'Windows'
         shell: pwsh

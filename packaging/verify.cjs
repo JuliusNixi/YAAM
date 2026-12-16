@@ -56,6 +56,12 @@ async function verify() {
   const env = cliEnv({ engineRoot: app, project: true });
   assert.equal(env.PYTHONPATH, app);
   assert.equal(env.PYTHONHOME, undefined);
+  const probe = await service.streamLauncher('clock', ['-c',
+    'import engine, sys; assert sys.flags.safe_path and sys.flags.no_user_site and sys.dont_write_bytecode'],
+    engine.resolvePythonAsync, execFileSync);
+  for (const options of [{}, { env: { ...process.env } }]) {
+    probe({ cwd: project, timeout: 15000, windowsHide: true, ...options });
+  }
   execFileSync(BUNDLED_PYTHON, ['-c', pythonChecks], {
     cwd: project, env, timeout: 180000, stdio: 'inherit', windowsHide: true,
   });

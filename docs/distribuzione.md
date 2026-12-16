@@ -57,7 +57,7 @@ npm run release:build
 | Sistema | Strumenti aggiuntivi | Artefatto in `dist/` |
 | --- | --- | --- |
 | macOS Apple Silicon o Intel | Command Line Tools per Xcode, codesign e hdiutil | Immagine DMG con app e collegamento ad Applicazioni |
-| Windows x64 | PowerShell, Inno Setup 6.3 o successivo | Setup EXE con i prerequisiti Microsoft |
+| Windows x64 | PowerShell 7 (`pwsh.exe`), Inno Setup 6.3 o successivo | Setup EXE con i prerequisiti Microsoft |
 | Ubuntu 24.04 AMD64 o ARM64 | Dipendenze GTK indicate sopra, dpkg-deb e xz | Pacchetto DEB con voce nel menu e comando `yaam` |
 
 Il workflow **Native installers** si avvia manualmente dalla scheda **Actions**. Esegue la build, installa il risultato su un runner dedicato e prova l’avvio in un profilo temporaneo con un nuovo progetto. Su Windows e Linux controlla anche la disinstallazione. Il job finale verifica i cinque artefatti, calcola gli SHA-256 e registra le attestazioni di provenienza. Il workflow non pubblica una release automaticamente.

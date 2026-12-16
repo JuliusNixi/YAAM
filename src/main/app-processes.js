@@ -33,7 +33,10 @@ function createAppProcesses({ pid = process.pid, env = process.env,
         state: "S", started: String(entry.CreationDate),
       }));
     } else {
-      const pending = command("ps", ["eww", "-axo", "pid=,ppid=,pgid=,stat=,lstart=,command="], options);
+      // procps rejects the mixed BSD and dashed -ax forms when eww is set.
+      // Both variants select every process, including detached workers.
+      const selection = platform === "linux" ? "-eo" : "-axo";
+      const pending = command("ps", ["eww", selection, "pid=,ppid=,pgid=,stat=,lstart=,command="], options);
       inspectionPid = pending.child?.pid;
       const { stdout } = await pending;
       const marker = new RegExp(`(?:^|\\s)${OWNER_ENV}=${token}(?=\\s|$)`);

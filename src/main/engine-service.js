@@ -1,8 +1,8 @@
 // Local stdio client. Closing stdin also stops the worker if the UI exits.
 const { spawn, spawnSync } = require("node:child_process");
 const { readFrames } = require("./engine-frames");
-const { cliEnv } = require("../shared/connectors");
-const { ENGINE_CWD } = require("./paths");
+const { bundledPythonEnv, cliEnv } = require("../shared/connectors");
+const { BUNDLED_PYTHON, ENGINE_CWD } = require("./paths");
 
 const args = ["-m", "engine.service"];
 function options() {
@@ -209,7 +209,13 @@ async function streamLauncher(service, localArgs, resolvePython, launch = spawn,
     return attachedLauncher(service);
   }
   const python = await resolvePython();
-  return python ? (options, args = []) => launch(python, [...localArgs, ...args], options) : null;
+  if (!python) return null;
+  return (options = {}, args = []) => {
+    if (python === BUNDLED_PYTHON) {
+      options = { ...options, env: bundledPythonEnv(options.env || process.env, ENGINE_CWD) };
+    }
+    return launch(python, [...localArgs, ...args], options);
+  };
 }
 
 module.exports = { attachedLauncher, streamLauncher, call, callSync, repeatedSync, attachWorker, relay, retain, close() { if (syncWorker) { void syncWorker.terminate(); syncWorker = undefined; } worker?.stop(); remote?.close(); remote = undefined; } };
