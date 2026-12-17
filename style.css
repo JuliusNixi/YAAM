@@ -1,0 +1,202 @@
+:root {
+  --paper: #fafbf9;
+  --ink: #192129;
+  --muted: #4a5863;
+  --accent: #147361;
+  --rule: #dce1de;
+  --frame: min(1120px, 90%);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p, figure { margin: 0; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--accent); }
+a:focus-visible { outline: 3px solid #006cbb; outline-offset: 5px; border-radius: 6px; }
+img { display: block; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.frame, .brand, nav, nav a, footer a, .actions, .button {
+  display: flex;
+  align-items: center;
+}
+.frame {
+  width: var(--frame);
+  margin-inline: auto;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 22px;
+}
+.brand {
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+nav { gap: clamp(18px, 3.2vw, 36px); }
+nav a, footer a {
+  min-height: 44px;
+  gap: 5px;
+  font-size: .925rem;
+  font-weight: 520;
+}
+nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+main { text-align: center; overflow: clip; }
+.intro { position: relative; z-index: 1; padding: clamp(44px, 5vw, 76px) 5% 0; }
+h1 {
+  font-size: clamp(2.6rem, 5.65vw, 5.25rem);
+  font-weight: 610;
+  letter-spacing: -.034em;
+  word-spacing: .025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.032em;
+  margin-inline-start: .075em;
+  color: var(--accent);
+}
+.summary, .providers p {
+  margin: 22px auto 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.45vw, 1.18rem);
+  line-height: 1.55;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.actions { justify-content: center; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+.button {
+  gap: 10px;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 560;
+  letter-spacing: -.015em;
+  padding: 15px 22px;
+  border-radius: 12px;
+  border: 1px solid #cfd7d3;
+  box-shadow: 0 2px 3px #1a2c2810;
+  background: #fff;
+}
+.button:hover { border-color: var(--accent); }
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: 0 3px 6px #15212220, inset 0 1px #ffffff18;
+}
+.primary:hover { color: white; background: var(--accent); }
+.platforms { font-size: .86rem; color: #53626b; margin-top: 15px; }
+.platforms span { margin-inline: 5px; }
+
+figure {
+  position: relative;
+  isolation: isolate;
+  width: min(1030px, 87%);
+  margin: clamp(42px, 4vw, 62px) auto 0;
+}
+figure::before, figure::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -2;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -260px;
+  bottom: -30px;
+}
+figure::before {
+  background:
+    radial-gradient(ellipse at 68% 47%, #c1e6df90, transparent 53%),
+    radial-gradient(ellipse at 31% 50%, #d2e3efaf, transparent 56%);
+}
+figure::after {
+  background: radial-gradient(circle, #3f626330 .9px, transparent 1px) center top / 18px 18px;
+  mask-image: radial-gradient(ellipse 75% 48% at 50% 43%, #000 50%, transparent 100%);
+}
+.threads {
+  position: absolute;
+  z-index: -1;
+  width: min(1240px, 96vw);
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  pointer-events: none;
+}
+.threads svg { position: absolute; bottom: -25px; width: 28%; height: auto; }
+.left { left: 0; }
+.right { right: 0; }
+.amber { color: #945309; --line: #cf8b2f; }
+.blue { color: #175c97; --line: #4696d1; }
+.mint { color: #087459; --line: #18a682; }
+.violet { color: #704daa; --line: #9774d5; }
+.threads path { stroke: var(--line); stroke-width: 1.45; }
+.threads circle { fill: var(--line); stroke: var(--line); stroke-width: 9; stroke-opacity: .17; }
+.threads text, code { font: 520 .93em ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.threads text { stroke: none; fill: currentColor; }
+.preview {
+  display: block;
+  padding: clamp(4px, .55vw, 8px);
+  border: 1px solid #bac9c590;
+  border-radius: clamp(12px, 1.65vw, 24px);
+  background: #ffffffb3;
+  box-shadow: 0 30px 60px -24px #172e3740, 0 6px 16px -6px #172e371a;
+  cursor: zoom-in;
+}
+.preview img { width: 100%; height: auto; border-radius: clamp(8px, 1.1vw, 16px); }
+figcaption {
+  margin: 32px auto 0;
+  font-size: .94rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.providers { width: var(--frame); margin: clamp(56px, 6vw, 84px) auto; }
+.providers h2 { font-size: clamp(1.65rem, 2.5vw, 2.1rem); letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
+.providers p { margin-top: 15px; font-size: 1.03rem; line-height: 1.65; }
+strong { font-weight: 580; }
+footer { border-top: 1px solid var(--rule); color: var(--muted); }
+footer a { font-size: .875rem; }
+
+@media (max-width: 1050px) {
+  .threads svg { width: 25%; }
+  .threads text { font-size: 1.15rem; }
+}
+@media (max-width: 920px) {
+  figure { width: var(--frame); }
+  .threads { display: none; }
+  .summary { max-width: 35rem; }
+}
+@media (max-width: 740px) {
+  .frame { padding-block: 12px; }
+  .brand { gap: 7px; font-size: 1.1rem; }
+  .brand img { width: 32px; height: 32px; }
+  nav a { font-size: .875rem; }
+  h1 { font-size: clamp(2rem, 10.1vw, 4.4rem); }
+  em { display: block; margin-inline-start: 0; }
+  .summary { max-width: 30rem; font-size: 1.02rem; }
+  .actions { margin-top: 24px; gap: 9px; }
+  .button { font-size: .95rem; padding: 14px 16px; gap: 7px; }
+  figure { width: 94%; margin-top: 34px; }
+  figure::before, figure::after { top: -130px; }
+  figcaption { margin-top: 24px; padding-inline: 4%; font-size: .9rem; }
+  .providers p { font-size: 1rem; }
+}
+@media (max-width: 370px) {
+  .actions { flex-direction: column; }
+  .button { width: min(100%, 16rem); }
+  nav { gap: 12px; }
+}
+@media (forced-colors: active) {
+  .button, .preview { border-color: LinkText; }
+  .threads { display: none; }
+}
