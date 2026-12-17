@@ -5,16 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YAAM — One project. Multiple AI agents.</title>
   <meta name="description" content="Run AI agents side by side in one desktop workspace. Connect your existing CLIs, choose a model for each chat and control which project files it can access.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#101519" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fafbf9">
-  <link rel="canonical" href="https://juliusnixi.github.io/YAAM/">
+  <link rel="canonical" href="https://yaam.dev/">
   <link rel="icon" type="image/png" sizes="512x512" href="./yaam.png">
   <link rel="apple-touch-icon" href="./yaam.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
+  <style id="dark-theme" media="(prefers-color-scheme: dark)">
+    :root {
+      color-scheme: dark;
+      --paper: #101519;
+      --ink: #edf4f5;
+      --muted: #b7c5ce;
+      --accent: #6de0bf;
+      --rule: #2b383f;
+      --surface: #1b242b;
+      --edge: #3a4b53;
+      --on-primary: #101519;
+      --platforms: #a9bac5;
+      --focus: #8dcbff;
+      --glow-mint: #12544785;
+      --glow-blue: #1e405b91;
+      --dots: #9cc6cd36;
+      --rim: #b2d8e340;
+      --glass: #24333cbb;
+      --shadow: #0009;
+      --amber: #ffbf65;
+      --blue: #82caff;
+      --mint: #58dbb7;
+      --violet: #c4a4ff;
+    }
+  </style>
+  <script>
+    // Apply saved choices before the page paints. The default stays a live CSS media query.
+    (() => {
+      const key = 'yaam.theme';
+      const dark = document.getElementById('dark-theme');
+      const tint = document.querySelector('meta[name="theme-color"][media]');
+      const system = dark.media;
+      const scheme = document.querySelector('meta[name="color-scheme"]');
+      function apply(value) {
+        const theme = value === 'light' || value === 'dark' ? value : 'system';
+        dark.media = tint.media = theme === 'system' ? system : theme === 'dark' ? 'all' : 'not all';
+        scheme.content = theme === 'system' ? 'light dark' : theme;
+        const choice = document.querySelector('input[name="theme"][value="' + theme + '"]');
+        if (choice) choice.checked = true;
+      }
+
+      function restore() {
+        try { apply(localStorage.getItem(key)); } catch { apply('system'); }
+      }
+      restore();
+      document.addEventListener('DOMContentLoaded', () => {
+        const picker = document.getElementById('theme');
+        restore();
+        picker.hidden = false;
+        picker.addEventListener('change', event => {
+          const value = event.target.value;
+          apply(value);
+          try {
+            if (value === 'system') localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          } catch { /* The choice still works for this page when storage is disabled. */ }
+        });
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === key || event.key === null) restore();
+      });
+    })();
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:title" content="YAAM — One project. Multiple AI agents.">
   <meta property="og:description" content="Bring your AI command-line tools together in an open-source desktop workspace for macOS, Windows and Linux.">
-  <meta property="og:url" content="https://juliusnixi.github.io/YAAM/">
-  <meta property="og:image" content="https://juliusnixi.github.io/YAAM/yaam-chat.png">
+  <meta property="og:url" content="https://yaam.dev/">
+  <meta property="og:image" content="https://yaam.dev/yaam-chat.png">
   <meta property="og:image:width" content="1392">
   <meta property="og:image:height" content="734">
   <meta property="og:image:alt" content="YAAM showing a conversation about CSV test cases and a list of chats with their assigned models.">
@@ -22,13 +87,27 @@
 </head>
 <body>
   <header class="frame">
-    <div class="brand"><img src="./yaam.png" width="38" height="38" alt="">YAAM</div>
+    <div class="brand"><img src="./yaam.png" width="38" height="38" alt=""><span>YAAM</span></div>
     <nav aria-label="Project">
       <a href="https://github.com/JuliusNixi/YAAM#download-yaam">Installation</a>
       <a href="https://github.com/JuliusNixi/YAAM">GitHub
         <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><path d="M5 15 15 5M5 5h10v10"/></svg>
       </a>
     </nav>
+    <fieldset id="theme" aria-label="Color theme" hidden>
+      <label title="Light">
+        <input type="radio" name="theme" value="light" aria-label="Light">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
+      </label>
+      <label title="System">
+        <input type="radio" name="theme" value="system" aria-label="System" checked>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg>
+      </label>
+      <label title="Dark">
+        <input type="radio" name="theme" value="dark" aria-label="Dark">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z"/></svg>
+      </label>
+    </fieldset>
   </header>
 
   <main>
