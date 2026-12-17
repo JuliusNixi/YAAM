@@ -441,7 +441,9 @@ function Start-Process {
     const dir = await temporary(t), file = path.join(dir, "setup.fixture");
     await fs.writeFile(file, content);
     const result = spawnSync(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", harness + WINDOWS_INSTALL], {
-      encoding: "utf8", windowsHide: true, input: "install\n", timeout: 9000,
+      // This bounds the entire cold PowerShell process, including module
+      // loading and both mocked launches. The helper has its own ready deadline.
+      encoding: "utf8", windowsHide: true, input: "install\n", timeout: 30000,
       env: { ...process.env, QA_CASE: mode, YAAM_INSTALL_PID: "1", YAAM_INSTALL_FILE: file, YAAM_INSTALL_EXE: exe,
         YAAM_INSTALL_HASH: mode === "integrity" ? "a".repeat(64) : digest(content),
         YAAM_INSTALL_VERSION: "1.10.0", YAAM_INSTALL_PROFILE: profile },
