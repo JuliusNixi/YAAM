@@ -1,23 +1,23 @@
-# YAAM su Windows
+# YAAM on Windows
 
-Per l’installazione normale scarica [YAAM per Windows x64](https://github.com/JuliusNixi/YAAM/releases/latest), [verifica il download](distribuzione.md#verifica-del-download) e avvia il file Setup. L’installer include il runtime dell’app, Python, Visual C++ e WebView2. L’avvio avviene dal menu Start. Le istruzioni seguenti sono destinate a chi vuole eseguire il codice direttamente dai sorgenti.
+For a standard installation, [download the Windows x64 installer](https://github.com/JuliusNixi/YAAM/releases/latest), [verify your download](distribuzione.md#verify-your-download), and run Setup as an administrator. The installer includes the app runtime, Python, the Visual C++ Redistributable, and WebView2. Open YAAM from the Start menu.
 
-Questa procedura avvia dai sorgenti YAAM 0.0.1 su **Windows 11 x64 (Intel o AMD)**. La prima installazione richiede Internet. Per provare l’interfaccia, il terminale e i progetti basta il PC. Per una chat con un modello serve anche la CLI di un provider autenticata sullo stesso account Windows.
+The steps below explain how to **run YAAM 0.0.1 from source on Windows 11 x64** with an Intel or AMD processor. You’ll need an internet connection for the initial setup. You can try the interface, terminal, and project features before connecting a provider. To chat with a model, install its provider’s CLI and sign in under the same Windows account you use for YAAM.
 
-## 1. Preparare il PC
+## 1. Prepare your PC
 
-Se sul PC usi già YAAM, accedi con un altro utente Windows o usa una VM dedicata. Le preferenze di YAAM si trovano in `%USERPROFILE%\.YAAM` e anche le CLI conservano l’accesso per utente. Una seconda cartella dei sorgenti, da sola, condivide queste impostazioni.
+If you already use YAAM on this PC, sign in to a different Windows account or use a dedicated virtual machine. YAAM stores preferences in `%USERPROFILE%\.YAAM`, and provider CLIs store sign-in details per user. A second checkout under the same account shares those settings.
 
-Installa **Node.js 24.x** scegliendo il file che termina in **`-x64.msi`**. Lascia selezionati npm e l’aggiunta al PATH. Node esegue gli strumenti di build, mentre il progetto scarica la propria versione di Electron. [Download ufficiale di Node.js 24](https://nodejs.org/download/release/latest-v24.x/)
+Install Git and [Node.js 24.x](https://nodejs.org/download/release/latest-v24.x/). Choose the Node.js installer ending in `-x64.msi`. Keep npm and the option to add Node.js to `PATH` selected. Node.js runs the build tools, and the project downloads its own copy of Electron.
 
-Apri PowerShell e installa uv per gestire Python e il runtime Visual C++ x64 usato dalle librerie native, fra cui il motore di trascrizione. [Installazione di uv](https://docs.astral.sh/uv/getting-started/installation/) · [Requisiti di CTranslate2](https://opennmt.net/CTranslate2/installation.html)
+Open PowerShell and install [uv](https://docs.astral.sh/uv/getting-started/installation/) to manage Python. Also install the x64 Visual C++ Redistributable required by native libraries such as [CTranslate2](https://opennmt.net/CTranslate2/installation.html), which YAAM uses for transcription.
 
 ```powershell
 winget install --id astral-sh.uv --exact --source winget
 winget install --id Microsoft.VCRedist.2015+.x64 --exact --source winget
 ```
 
-Chiudi e riapri PowerShell. Verifica che il primo comando mostri `v24.x.x win32 x64` e che gli altri due stampino la versione.
+Close and reopen PowerShell. The first command below should print `v24.x.x win32 x64`. The next two should print the installed versions of npm and uv.
 
 ```powershell
 node -p "process.version + ' ' + process.platform + ' ' + process.arch"
@@ -25,12 +25,12 @@ npm.cmd --version
 uv --version
 ```
 
-## 2. Clonare i sorgenti e installare le dipendenze
+## 2. Clone the repository and install dependencies
 
-Con Git installato, esegui i comandi seguenti una riga alla volta. Se un comando segnala un errore, risolvilo prima di proseguire. Per un’altra installazione scegli una nuova destinazione.
+Run these commands one at a time. If a command fails, resolve the error before continuing. Choose a new destination for each checkout.
 
 ```powershell
-$app = Join-Path $env:USERPROFILE 'YAAM-prova\app'
+$app = Join-Path $env:USERPROFILE 'YAAM-test\app'
 git clone https://github.com/JuliusNixi/YAAM.git $app
 Set-Location -LiteralPath $app
 Get-Item package.json, package-lock.json, engine\requirements.txt
@@ -41,29 +41,33 @@ uv pip check --python $py
 npm.cmd ci --include=dev --include=optional
 ```
 
-YAAM cerca Python in `engine\.venv\Scripts\python.exe`. Python 3.12 dispone del pacchetto QuickJS precompilato per Windows x64. Il manifest Python include le dipendenze RDP, audio, documenti, notebook, MCP e il terminale Windows (`pywinpty`). Il lockfile npm seleziona Electron e i moduli nativi della piattaforma. [QuickJS per CPython 3.12 su Windows](https://pypi.org/project/quickjs/1.19.4/)
+YAAM looks for Python at `engine\.venv\Scripts\python.exe`. Python 3.12 has a [prebuilt QuickJS package for Windows x64](https://pypi.org/project/quickjs/1.19.4/). The Python dependencies cover RDP, audio, documents, notebooks, MCP, and the Windows terminal (`pywinpty`). The npm lockfile selects Electron and the native modules for your platform.
 
-## 3. Verificare e avviare YAAM
+## 3. Test and start YAAM
 
-Dalla stessa PowerShell esegui il test di primo avvio. Crea profili temporanei, inizializza le lingue e verifica le preferenze attraverso il motore Python. Attendi il riepilogo con zero test falliti.
+In the same PowerShell window, run the first-launch tests. They create temporary profiles, initialize the language files, and check preferences through the Python engine. Wait for the test summary to show zero failures before starting YAAM.
 
 ```powershell
 node --test .\tests\first-start.test.js
 npm.cmd start
 ```
 
-Il primo avvio compila il CSS e può scaricare Electron. Nella finestra di YAAM scegli **Nuovo progetto** e indica una nuova cartella, per esempio `YAAM-prova\Progetto-01` nella tua cartella utente, accanto ad `app`. Chiudi e riapri il progetto. Al suo interno devono esserci `kb`, `codebase` e `YAAM-data`. Nella sezione File apri un terminale PowerShell ed esegui `Get-Location`. Il percorso deve finire in `Progetto-01\codebase`.
+On startup, YAAM builds its CSS and may download Electron. Check that you can create and reopen a project.
 
-Per gli avvii successivi basta aprire PowerShell ed eseguire questi due comandi.
+1. Select **New Project**. Under your user folder, create `YAAM-test\Project-01` alongside `YAAM-test\app`.
+2. Close and reopen the project. Its folder should contain `kb`, `codebase`, and `YAAM-data`.
+3. Go to **Code → Files**, open a PowerShell terminal, and run `Get-Location`. The path should end in `Project-01\codebase`.
+
+For subsequent launches, open PowerShell and run the following commands.
 
 ```powershell
-Set-Location "$env:USERPROFILE\YAAM-prova\app"
+Set-Location "$env:USERPROFILE\YAAM-test\app"
 npm.cmd start
 ```
 
-## 4. Provare una chat
+## 4. Try a chat
 
-Per esempio, installa **Codex CLI** con l’installer nativo dalla scheda **Windows** della guida OpenAI. Riapri PowerShell nello stesso account utente, verifica l’eseguibile e completa il login. [Guida ufficiale di Codex CLI](https://learn.chatgpt.com/docs/cli)
+This example uses **Codex CLI**. Follow the **Windows** instructions in the [official Codex CLI guide](https://learn.chatgpt.com/docs/cli) to install the native executable. Reopen PowerShell under the same Windows account, check the executable, and sign in.
 
 ```powershell
 where.exe codex.exe
@@ -72,11 +76,13 @@ codex login
 codex login status
 ```
 
-Riavvia YAAM dalla nuova PowerShell. In **Impostazioni → Connettori LLM**, premi **Connetti** accanto a **OpenAI**. Nel progetto di prova crea una chat, seleziona un modello disponibile e invia «Rispondi con OK». Per provare un altro connettore, installa e autentica la sua CLI Windows. I comandi cercati da YAAM sono `claude`, `grok`, `agy` e `qwen`.
+Restart YAAM from the new PowerShell window. Go to **Settings → LLM Connectors** and select **Connect** next to **OpenAI**. In the test project, create a chat, select an available model, and send “Reply with OK.”
 
-## Se un passaggio si ferma
+To try another provider, install its Windows CLI and sign in. YAAM also looks for `claude`, `grok`, `agy`, and `qwen`.
 
-- **PowerShell blocca npm.ps1.** Esegui `npm.cmd` come negli esempi.
-- **Il motore non parte.** Dalla cartella contenente `package.json`, esegui `.\engine\.venv\Scripts\python.exe --version` e `uv pip check --python .\engine\.venv\Scripts\python.exe`. Se manca il file, riprendi dal comando `uv venv`.
-- **Errore durante un download.** npm usa anche il CDN di SheetJS indicato nel lockfile. Electron scarica il runtime dalle release GitHub. Ripeti il passaggio che ha fallito quando l’indirizzo indicato nell’errore è raggiungibile.
-- **Finestre Python vuote.** Per le finestre aperte da pywebview verifica la presenza del runtime Microsoft Edge WebView2 Evergreen, normalmente incluso in Windows 11. [Dipendenze di pywebview](https://pywebview.flowrl.com/guide/installation) · [Runtime WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
+## Troubleshooting
+
+- **PowerShell blocks `npm.ps1`.** Use `npm.cmd` as shown in the examples.
+- **The engine won’t start.** From the directory containing `package.json`, run `.\engine\.venv\Scripts\python.exe --version` and `uv pip check --python .\engine\.venv\Scripts\python.exe`. If the executable is missing, repeat the setup starting with `uv venv`.
+- **A download fails.** npm uses the SheetJS CDN listed in the lockfile. Electron downloads its runtime from GitHub Releases. Retry the failed step once the URL in the error message is reachable.
+- **Python windows are blank.** For windows opened by [pywebview](https://pywebview.flowrl.com/guide/installation), check that the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. Windows 11 usually includes it.

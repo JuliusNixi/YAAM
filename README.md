@@ -1,83 +1,95 @@
 <div align="center">
-  <img src="src/assets/app-icon/yaam-dark-tile.png" width="100" alt="Logo di YAAM">
+  <img src="src/assets/app-icon/yaam-dark-tile.png" width="100" alt="YAAM logo">
   <h1>YAAM</h1>
-  <p><strong>Più agenti, un progetto. Le CLI che usi già.</strong></p>
+  <p><strong>One project. Multiple AI agents. The CLIs you already use.</strong></p>
   <p>
-    <a href="https://github.com/JuliusNixi/YAAM/releases/latest"><strong>Scarica YAAM</strong></a>
-    &nbsp; · &nbsp; <a href="#primo-progetto">Primo progetto</a>
-    &nbsp; · &nbsp; <a href="docs/distribuzione.md">Compila dai sorgenti</a>
+    <a href="https://github.com/JuliusNixi/YAAM/releases/latest"><strong>Download YAAM</strong></a>
+    &nbsp; · &nbsp; <a href="#your-first-project">Your first project</a>
+    &nbsp; · &nbsp; <a href="docs/distribuzione.md#run-from-source">Run from source</a>
     &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a>
   </p>
   <p>macOS &nbsp; • &nbsp; Windows &nbsp; • &nbsp; Linux</p>
 </div>
 
-**YAAM è un’app desktop per lavorare con più agenti IA sullo stesso progetto.** Apri una cartella, collega le CLI native dei provider e scegli quale modello usare per ogni attività. Chat, codice, documenti e risultati rimangono organizzati nel progetto, con accessi che puoi gestire per ogni conversazione.
+**YAAM is a desktop workspace for running AI agents side by side.** Open a project folder, connect your providers’ native command-line tools, and choose a model for each task. You can work through a specification in one chat, write code in another, and ask a third agent to review the changes. You decide which files each chat can access.
 
-![Interfaccia di YAAM in italiano con la chat sui test CSV, la cronologia del progetto e i modelli assegnati](docs/yaam-chat.png)
+![YAAM showing four CSV export test cases alongside the project’s chat history and the model assigned to each chat](docs/yaam-chat.png)
 
-*Un progetto di esempio con dati fittizi. La chat `@esempi` definisce i casi da coprire, `@export` scrive la funzione e `@test` verifica il risultato.*
+*In this sample project, `@cases` defines the test cases, `@export` writes the exporter, and `@tests` checks the results. All data is fictional.*
 
-## Cosa puoi fare
+## What you can do
 
-| Spazio | Come usarlo |
+| Area | How to use it |
 | --- | --- |
-| **Chat** | Affianca conversazioni, assegna attività, segui i sottoagenti e passa un risultato da una chat all’altra. |
-| **File e codice** | Esamina le modifiche con Git, apri un terminale, modifica codice e lavora su notebook Jupyter. |
-| **Base di conoscenza** | Raccogli specifiche e documentazione. Scegli quali file o cartelle rendere disponibili a ogni chat. |
-| **Flusso di lavoro** | Collega agenti, condizioni e strumenti in un flusso visuale. Salvalo nel progetto per eseguirlo di nuovo. |
-| **Anteprime** | Controlla documenti, immagini, formule, diagrammi e pagine HTML direttamente dove lavori. |
+| **Chat** | Open conversations side by side, assign tasks, track subagents, and pass results between chats. |
+| **Code** | Edit files, review Git changes, open a terminal, and work with Jupyter notebooks. |
+| **Knowledge Base** | Organize specifications and reference material. Choose which files and folders to share with each chat. |
+| **Workflow** | Connect agents, conditions, and tools in a visual editor. Save the workflow in your project to run it again. |
+| **Previews** | Inspect documents, images, equations, diagrams, and HTML pages without leaving your workspace. |
 
-## Scarica YAAM
+## Download YAAM
 
-Scegli il pacchetto per il tuo computer. [Tutti gli installer, note di rilascio e SHA-256](https://github.com/JuliusNixi/YAAM/releases/latest).
+Choose an installer for **YAAM 0.0.1** or [see the latest release](https://github.com/JuliusNixi/YAAM/releases/latest) for all downloads, release notes, and SHA-256 checksums.
 
-| Sistema | Installer | Installazione |
+| System | Download | Installation |
 | --- | --- | --- |
-| macOS 15 o successivo | [Apple Silicon](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-arm64.dmg) · [Intel](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-x64.dmg) | Apri il DMG e trascina YAAM in Applicazioni. |
-| Windows 11 | [Intel o AMD a 64 bit](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Windows-x64-Setup.exe) | Esegui Setup e segui le istruzioni. È richiesto l’accesso amministratore. |
-| Linux · Ubuntu 24.04 | [AMD64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-amd64.deb) · [ARM64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-arm64.deb) | Nella cartella di download esegui `sudo apt install ./YAAM-0.0.1-Linux-$(dpkg --print-architecture).deb`. |
+| macOS 15 or later | [Apple Silicon](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-arm64.dmg) · [Intel](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-x64.dmg) | Open the DMG and drag YAAM to Applications. |
+| Windows 11 | [64-bit Intel or AMD](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Windows-x64-Setup.exe) | Run Setup and follow the prompts. You’ll need administrator privileges. |
+| Linux · Ubuntu 24.04 | [AMD64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-amd64.deb) · [ARM64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-arm64.deb) | In your download folder, run `sudo apt install ./YAAM-0.0.1-Linux-$(dpkg --print-architecture).deb`. |
 
-Gli installer includono Electron, il runtime Node.js dell’app, Python e le librerie del motore. Su Linux, APT installa anche le librerie di sistema dichiarate dal pacchetto. Puoi aprire il tuo primo progetto prima di collegare un provider.
+> **Before you install**, [verify your download](docs/distribuzione.md#verify-your-download) against [SHA256SUMS](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/SHA256SUMS). In version 0.0.1, the macOS app has an ad hoc signature, with no Developer ID signature or Apple notarization. The Windows installer has no Authenticode signature from the publisher. Your operating system may warn you or block the app.
 
-**Firma della versione 0.0.1.** Su macOS l’app ha una firma ad hoc, senza Developer ID o notarizzazione Apple. Su Windows l’installer è privo di firma Authenticode dell’editore. Il sistema può mostrare un avviso o bloccare l’apertura. Prima di procedere, [verifica il download](docs/distribuzione.md#verifica-del-download).
+Each installer includes Electron, the app’s Node.js runtime, Python, and the engine libraries. On Linux, APT also installs the system libraries listed in the package. You can open a project before connecting a provider.
 
-## Primo progetto
+<a name="primo-progetto"></a>
 
-1. Apri **YAAM → Nuovo progetto** e scegli una nuova cartella.
-2. Installa e autentica la CLI del provider che vuoi usare, nello stesso account del sistema operativo.
-3. In **Impostazioni → Connettori LLM**, seleziona **Connetti** accanto al provider.
-4. Apri una chat, scegli il modello e allega i file che vuoi condividere. Puoi iniziare con una richiesta precisa come «Leggi questa specifica e proponi tre test di accettazione».
+## Your first project
+
+1. Open YAAM, select **New Project**, and choose a new folder.
+2. Install a provider’s CLI and sign in using the same operating system account you use for YAAM.
+3. Go to **Settings → LLM Connectors** and select **Connect** next to the provider.
+4. Open a chat, choose a model, and attach a file. For example, attach a specification and ask, “Read this specification and suggest three acceptance tests.”
 
 | Provider | OpenAI Codex | Claude Code | Grok | Google Antigravity | Qwen Code |
 | --- | --- | --- | --- | --- | --- |
-| Comando | `codex` | `claude` | `grok` | `agy` | `qwen` |
+| CLI command | `codex` | `claude` | `grok` | `agy` | `qwen` |
 
-YAAM usa le CLI native. I modelli disponibili, l’autenticazione, i limiti e gli eventuali costi dipendono dal provider. Puoi collegarne anche uno solo. Le CLI e le credenziali sono esterne al pacchetto.
+One provider is enough to get started. Each provider determines which models you can use, how you sign in, and what usage limits or fees apply. Provider CLIs and credentials are separate from the YAAM installer.
 
-## Un esempio di collaborazione
+## Example workflow
 
-Devi aggiungere l’esportazione CSV a un’applicazione. Nella prima chat condividi la specifica e chiedi come trattare le celle vuote e i caratteri accentati. Nella seconda, concedi l’accesso ai file da modificare e passa i requisiti approvati. Infine, fai esaminare a un’altra chat le modifiche e l’esito dei test.
+Suppose you’re adding CSV export to an app. Give `@cases` the specification and ask how to handle empty fields, accented characters, commas, and quotation marks. Pass the approved cases to `@export` and grant it access to the files it needs to edit. Then ask `@tests` to review the changes and check that reading the CSV back restores the original values.
 
 ```mermaid
 flowchart LR
-  A["Specifica"] --> B["Analisi dei casi limite"]
-  B --> C["Implementazione"]
-  C --> D["Test su CSV di esempio"]
-  D --> E{"Verifica"}
-  E -- "Da correggere" --> C
-  E -- "Approvato" --> F["Consegna"]
+  A["Specification"] --> B["Identify edge cases"]
+  B --> C["Write the exporter"]
+  C --> D["Test a sample CSV"]
+  D --> E{"Review"}
+  E -- "Needs changes" --> C
+  E -- "Approved" --> F["Deliver"]
 ```
 
-Per uno scambio occasionale, cita la chat con `@` e scegli i permessi. Per un processo che ripeti spesso, salva i passaggi in **Flusso di lavoro**.
+To share results once, mention a chat with `@` and choose its permissions. To repeat the process, save the steps in **Workflow**.
 
-## Dati e accessi
+## Project files and permissions
 
-Ogni progetto contiene tre cartelle. In `codebase/` lavori sui file del progetto, in `kb/` organizzi i materiali di riferimento e in `YAAM-data/` trovi conversazioni, workflow e risultati. Le preferenze personali sono in `~/.YAAM`.
+| Location | Contents |
+| --- | --- |
+| `codebase/` | The project files you work on |
+| `kb/` | Specifications, documentation, and other reference material |
+| `YAAM-data/` | Conversations, workflows, and outputs |
 
-Controlla i permessi prima di condividere file o autorizzare comandi. I contenuti che affidi a una CLI possono essere inviati al relativo provider. La trascrizione audio usa un modello locale scaricato al primo utilizzo. Git, browser, compilatori e strumenti specifici dei tuoi progetti possono richiedere installazioni separate.
+YAAM stores your personal preferences in `~/.YAAM`. Review permissions before sharing files or approving commands. A CLI may send content you share with it to its provider. Audio transcription runs locally and downloads its model on first use.
 
-## Per chi sviluppa
+You may need to install Git, a browser, a compiler, or other tools separately, depending on your project.
 
-La [guida di distribuzione](docs/distribuzione.md) spiega come avviare YAAM dai sorgenti, verificare gli artefatti e riprodurre le build native. Per segnalare un problema, [apri una issue](https://github.com/JuliusNixi/YAAM/issues) indicando versione, sistema operativo e passaggi per riprodurlo. Rimuovi credenziali e contenuti privati dai log.
+## Development and support
 
-YAAM è distribuito con [GNU Affero General Public License, versione 3](LICENSE). Le dipendenze e le risorse grafiche mantengono le [rispettive licenze](THIRD_PARTY.md).
+The [distribution guide](docs/distribuzione.md) explains how to run YAAM from source, verify downloads, and build native installers. For Windows, see the [step-by-step setup guide](docs/installazione-windows.md).
+
+To [report a bug](https://github.com/JuliusNixi/YAAM/issues), include your YAAM version, operating system, and steps to reproduce the issue. Remove credentials and private information from logs before sharing them.
+
+## License
+
+YAAM is licensed under the [GNU Affero General Public License, version 3 only](LICENSE). Dependencies and artwork retain their [respective licenses and notices](THIRD_PARTY.md).

@@ -1,36 +1,57 @@
-# Distribuire YAAM
+# Building and distributing YAAM
 
-Per usare l’applicazione, scegli un [installer nella pagina delle release](https://github.com/JuliusNixi/YAAM/releases/latest). La compilazione richiede una macchina o un runner per ogni sistema e architettura. Il pacchetto contiene un interprete CPython indipendente e le dipendenze native del sistema di destinazione.
+To install YAAM, choose a package from the [latest release](https://github.com/JuliusNixi/YAAM/releases/latest). Each installer includes a standalone CPython interpreter and the native dependencies for its target platform.
 
-## Verifica del download
+To build installers, use a machine or runner that matches each target operating system and CPU architecture.
 
-Scarica l’installer e il file `SHA256SUMS` della **stessa versione**. Confronta il risultato con la riga che riporta il nome del file scaricato.
+<a name="verifica-del-download"></a>
 
-| Sistema | Comando di esempio |
+## Verify your download
+
+Download the installer and `SHA256SUMS` from the **same release**. In the download directory, run the command for your platform, substituting the exact filename you downloaded. Compare the resulting SHA-256 hash with the entry for that filename in `SHA256SUMS`.
+
+| Platform | Example command |
 | --- | --- |
 | macOS | `shasum -a 256 YAAM-0.0.1-macOS-arm64.dmg` |
 | Windows PowerShell | `Get-FileHash .\YAAM-0.0.1-Windows-x64-Setup.exe -Algorithm SHA256` |
 | Linux | `sha256sum YAAM-0.0.1-Linux-amd64.deb` |
 
-Con GitHub CLI puoi verificare anche la provenienza dell’artefatto. Sostituisci il nome con quello dell’installer che hai scaricato.
+You can also use GitHub CLI to verify the installer’s build provenance. Replace the filename in this example with the name of your installer.
 
 ```sh
 gh attestation verify YAAM-0.0.1-macOS-arm64.dmg --repo JuliusNixi/YAAM
 ```
 
-In caso di errore, interrompi l’installazione. La verifica della provenienza su GitHub è distinta dalla firma dell’editore. La versione 0.0.1 usa la firma ad hoc di macOS, senza notarizzazione, e non ha una firma Authenticode di YAAM per Windows. Le policy del sistema possono impedire l’apertura. Consulta la [guida Apple](https://support.apple.com/it-it/102445) o il responsabile del dispositivo.
+**Stop the installation if the hash differs or verification fails.** A GitHub attestation verifies build provenance. Your operating system checks the publisher’s signature separately.
 
-## Sviluppo dai sorgenti
+In version 0.0.1, the macOS app has an ad hoc signature and lacks Apple notarization. The Windows installer has no Authenticode signature from YAAM. Your system’s policies may prevent the app from opening. See [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) or contact your device administrator.
 
-Per Windows consulta la [guida dedicata](installazione-windows.md). Per macOS o Linux servono Node.js 24 con npm, Git, Python 3.12 e gli strumenti di compilazione nativi. Su macOS installa gli strumenti da riga di comando di Xcode. Su Ubuntu 24.04 prepara il backend GTK per le finestre Python.
+## Run from source
+
+On Windows, follow the [Windows setup guide](installazione-windows.md). On macOS and Linux, install Git, Node.js 24 with npm, Python 3.12, and the native build tools for your platform.
+
+### macOS
+
+Install the Command Line Tools for Xcode. On **Intel Macs**, also install Rust and OpenSSL 3. If you use Homebrew, run these commands in the shell you’ll use to install the dependencies.
+
+```sh
+brew install rust openssl@3
+export OPENSSL_STATIC=1 OPENSSL_DIR="$(brew --prefix openssl@3)"
+```
+
+Only source builds require these tools.
+
+### Ubuntu 24.04
+
+Install the build tools, the GTK backend for Python windows, and the required system libraries.
 
 ```sh
 sudo apt install build-essential pkg-config python3.12-dev python3.12-venv libcairo2-dev libgirepository1.0-dev gir1.2-gtk-3.0 gir1.2-webkit2-4.1 libarchive13t64 libasound2t64 libnss3 libgbm1
 ```
 
-Su **Mac Intel**, installa anche Rust e OpenSSL 3. Con Homebrew esegui `brew install rust openssl@3` e poi `export OPENSSL_STATIC=1 OPENSSL_DIR="$(brew --prefix openssl@3)"` nella shell usata per l’installazione. Questi strumenti servono solo per compilare dai sorgenti.
+### Start the development app
 
-In una cartella nuova, usando un profilo distinto da quello di lavoro se YAAM è già in esecuzione, avvia la versione di sviluppo.
+Start in a new directory. If you already have YAAM running, use a separate user profile and a new test project.
 
 ```sh
 git clone https://github.com/JuliusNixi/YAAM.git
@@ -44,11 +65,13 @@ npm test
 npm start
 ```
 
-L’avvio dai sorgenti usa `engine/.venv`. L’app installata cerca Python nelle proprie risorse. Non modificare la cartella dell’app installata per aggiungere librerie ai tuoi progetti. Configura invece un ambiente del progetto.
+The development app uses `engine/.venv`. An installed copy of YAAM uses the Python interpreter in its own resources. If your project needs additional libraries, create a separate environment for the project and leave the installed application intact.
 
-## Build nativa
+## Build native installers
 
-Usa un nuovo checkout. Il postinstall di sviluppo personalizza Electron su macOS, mentre la build di distribuzione parte dall’eseguibile originale. Il comando di build rifiuta directory di output preesistenti. Servono Node.js 24 e Python 3.12 o successivo nel PATH. I [runner e i prerequisiti](../.github/workflows/release.yml) costituiscono la configurazione di riferimento.
+Use a fresh checkout for each build. On macOS, the development `postinstall` script customizes Electron. Release builds need the original Electron executable, so the command below skips install scripts. The build stops if its output directories already exist.
+
+Make sure Node.js 24 and Python 3.12 or later are on your `PATH`. The [Native installers workflow](../.github/workflows/release.yml) lists the reference runners and prerequisites.
 
 ```sh
 npm ci --include=dev --include=optional --ignore-scripts
@@ -56,20 +79,57 @@ node packaging/files.cjs --check
 npm run release:build
 ```
 
-| Sistema | Strumenti aggiuntivi | Artefatto in `dist/` |
+| Target | Additional tools | Output in `dist/` |
 | --- | --- | --- |
-| macOS 15+ Apple Silicon o Intel | Command Line Tools per Xcode, codesign e hdiutil. Su Intel servono anche Rust e OpenSSL 3 con librerie statiche per compilare `cryptography` | Immagine DMG con app e collegamento ad Applicazioni |
-| Windows x64 | PowerShell 7 (`pwsh.exe`), Inno Setup 6.3 o successivo | Setup EXE con i prerequisiti Microsoft |
-| Ubuntu 24.04 AMD64 o ARM64 | Dipendenze GTK indicate sopra, dpkg-deb e xz | Pacchetto DEB con voce nel menu e comando `yaam` |
+| macOS 15+ on Apple Silicon or Intel | Command Line Tools for Xcode, `codesign`, and `hdiutil`. Intel builds also need Rust and static OpenSSL 3 libraries to build `cryptography`. | DMG containing YAAM and a shortcut to Applications |
+| Windows x64 | PowerShell 7 (`pwsh.exe`) and Inno Setup 6.3 or later | Setup EXE with Microsoft prerequisites |
+| Ubuntu 24.04 on AMD64 or ARM64 | The GTK dependencies listed above, `dpkg-deb`, and `xz` | DEB package with a desktop menu entry and the `yaam` command |
 
-Il workflow **Native installers** si avvia manualmente dalla scheda **Actions**. Esegue la build, installa il risultato su un runner dedicato e prova l’avvio in un profilo temporaneo con un nuovo progetto. Su Windows e Linux controlla anche la disinstallazione. Il job finale verifica i cinque artefatti, calcola gli SHA-256 e registra le attestazioni di provenienza. Il workflow non pubblica una release automaticamente.
+### Test the installers
 
-Per replicare i controlli dopo l’installazione su una macchina di prova, passa a `node packaging/smoke.cjs` il percorso del bundle `YAAM.app`, della cartella che contiene `YAAM.exe` o di `/opt/YAAM`. L’opzione `--headless` limita il test a runtime, dipendenze, progetto e rendering. Il test completo richiede una sessione grafica.
+Start **Native installers** manually from the **Actions** tab on GitHub. For each target, the workflow builds the installer, installs YAAM on a dedicated runner, and opens a new project in a temporary profile. On Windows and Linux, it also tests uninstallation.
 
-## Manutenzione della distribuzione
+The final job checks all five installers, calculates their SHA-256 hashes, and records provenance attestations. Publishing a release is a separate manual step.
 
-- `package.json` elenca in `files` i sorgenti, gli strumenti e i test necessari. `packaging/files.cjs` include anche il lockfile e i metadati Git del progetto. Esegui `node packaging/files.cjs --export <cartella-nuova>` per esportare solo la selezione. `--check` confronta l’elenco con l’indice Git e segnala anche i file in più.
-- Aggiorna i requisiti Python in `engine/requirements.txt` e `packaging/requirements.in`. Rigenera i lockfile con `uv pip compile --generate-hashes --no-header --no-annotate --python-version 3.12.16 --python-platform <target> --only-binary onnxruntime,ctranslate2,av,pypandoc-binary,pymupdf,numpy,lxml,tokenizers,pyobjc-core,pyobjc-framework-Cocoa,pyobjc-framework-Quartz,pyobjc-framework-WebKit packaging/requirements.in -o <lockfile>`. Usa le piattaforme definite in `packaging/runtime.py`. Per i target Apple imposta `MACOSX_DEPLOYMENT_TARGET=15.0` prima di risolvere le dipendenze. Verifica entrambe le architetture prima di condividere il lockfile Linux.
-- Mantieni allineati versione, lockfile, riferimenti nel README e tag. Scarica gli artefatti di **una sola esecuzione** riuscita sul commit da pubblicare. Riuniscili in una cartella vuota e verifica i file con `node packaging/checksums.cjs <cartella>` e `gh attestation verify`. Crea la release in bozza sullo stesso commit e pubblicala dopo aver controllato gli allegati.
+To repeat the checks on a test machine, run `node packaging/smoke.cjs` with the installation path as its argument.
 
-La selezione pubblica comprende i test di distribuzione, primo avvio e traduzione. I comandi per le suite di sviluppo estese richiedono il checkout di sviluppo con le rispettive fixture. Progetti, profili, ambienti virtuali, report e campioni locali non sono parte della distribuzione.
+| Platform | Path to pass |
+| --- | --- |
+| macOS | The `YAAM.app` bundle |
+| Windows | The folder containing `YAAM.exe` |
+| Linux | `/opt/YAAM` |
+
+The full test requires a graphical session. Add `--headless` after the path to check only the runtime, dependencies, project operations, and rendering.
+
+## Maintain a release
+
+### Check the source files
+
+The `files` list in `package.json` selects the source files, tools, and tests for distribution. `packaging/files.cjs` adds the npm lockfile and the project’s Git metadata files. Run `node packaging/files.cjs --check` to flag missing or unexpected entries in the Git index. Run `node packaging/files.cjs --export <new-directory>` to export just the selected files.
+
+The public repository includes tests for packaging, first launch, and translation. The extended development suites require the development checkout and its test fixtures. Local projects, profiles, virtual environments, reports, and sample data stay out of the distribution.
+
+### Update the Python lockfiles
+
+Update `engine/requirements.txt` and `packaging/requirements.in`. Choose the target platform from `packaging/runtime.py`. For Apple targets, set `MACOSX_DEPLOYMENT_TARGET=15.0` before resolving dependencies.
+
+This example generates the Apple Silicon lockfile. Change `target` and `lockfile` for other platforms.
+
+```sh
+export MACOSX_DEPLOYMENT_TARGET=15.0
+target=aarch64-apple-darwin
+lockfile=packaging/darwin-arm64.lock
+uv pip compile --generate-hashes --no-header --no-annotate \
+  --python-version 3.12.16 --python-platform "$target" \
+  --only-binary onnxruntime,ctranslate2,av,pypandoc-binary,pymupdf,numpy,lxml,tokenizers,pyobjc-core,pyobjc-framework-Cocoa,pyobjc-framework-Quartz,pyobjc-framework-WebKit \
+  packaging/requirements.in -o "$lockfile"
+```
+
+Test both Linux architectures before sharing a single Linux lockfile.
+
+### Publish a release
+
+1. Keep the package version, lockfiles, README download links, and Git tag in sync.
+2. Download the five installers from **one successful workflow run** for the commit you intend to release. Put them in an empty directory.
+3. Run `node packaging/checksums.cjs <directory>` and verify each installer with `gh attestation verify` as described [above](#verify-your-download).
+4. Create a draft release for the same commit. Check the installers and `SHA256SUMS` before publishing.
