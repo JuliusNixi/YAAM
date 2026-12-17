@@ -405,6 +405,7 @@ test("Windows elevates only verified Setup, respects cancellation and restarts t
   const harness = String.raw`
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 function Get-Process {
+  [CmdletBinding()]
   param($Id, $Name)
   if ($Id) {
     $stub = [PSCustomObject]@{}
@@ -417,6 +418,9 @@ function Start-Process {
   param($FilePath, [string[]]$ArgumentList, $Verb, [switch]$Wait, [switch]$PassThru, $WorkingDirectory)
   $row = @{ path=$FilePath; flags=$ArgumentList; verb=$Verb; wait=$Wait.IsPresent; pass=$PassThru.IsPresent;
             dir=$WorkingDirectory; failure=$env:YAAM_UPDATE_FAILURE }
+  if ($row.failure -and $Error.Count) {
+    $row.detail = $Error[0].Exception.Message + ' ' + $Error[0].InvocationInfo.PositionMessage
+  }
   [Console]::WriteLine(($row | ConvertTo-Json -Compress))
   if ($Verb -and $env:QA_CASE -eq 'denied') {
     throw [InvalidOperationException]::new('Fixture', [ComponentModel.Win32Exception]::new(1223))
@@ -442,7 +446,7 @@ function Start-Process {
     const calls = rows.map(row => JSON.parse(row));
     if (mode === "ok" || mode === "denied") {
       const setup = calls.shift();
-      assert.equal(setup.path, file);
+      assert.equal(setup.path, file, mode + ": " + (setup.detail || "expected Setup first"));
       assert.equal(setup.verb, "RunAs");
       assert.ok(setup.wait && setup.pass);
       assert.deepEqual(setup.flags, ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCLOSEAPPLICATIONS",
@@ -453,6 +457,6 @@ function Start-Process {
     assert.equal(calls[0].dir, folder);
     assert.ok(!calls[0].verb);
     assert.deepEqual(calls[0].flags, ['--user-data-dir="' + profile + '"']);
-    assert.equal(calls[0].failure, reason, mode);
+    assert.equal(calls[0].failure, reason, mode + ": " + (calls[0].detail || "restart status"));
   }
 });

@@ -43,6 +43,9 @@ jobs:
           node packaging/files.cjs --export release-source
           cd release-source
           node --test tests/distribution.test.js tests/release.test.js
+      - name: Check Windows PowerShell update handoff before packaging
+        if: runner.os == 'Windows'
+        run: node --test --test-name-pattern="Windows elevates" tests/app-update.test.js
       - name: Linux build libraries
         if: runner.os == 'Linux'
         run: |
