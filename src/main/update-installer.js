@@ -26,11 +26,18 @@ Get-ChildItem Env:YAAM_INSTALL_* | Remove-Item
 [Console]::WriteLine('ready')
 if ([Console]::ReadLine() -ne 'install') { exit 1 }
 $exited = $false
+$installer = $null
 try {
   $exited = $parent.WaitForExit(60000)
   if (-not $exited) { exit 1 }
   $env:YAAM_UPDATE_FAILURE = 'install'
-  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash -ne $hash) { throw 'integrity' }
+  # Get-FileHash can be unavailable in Windows PowerShell. Keep a read-only
+  # handle open through Setup so the verified bytes cannot be overwritten.
+  $installer = [IO.File]::OpenRead($file)
+  $sha256 = [Security.Cryptography.SHA256]::Create()
+  try { $actual = [BitConverter]::ToString($sha256.ComputeHash($installer)).Replace('-', '') }
+  finally { $sha256.Dispose() }
+  if ($actual -ne $hash) { throw 'integrity' }
   if (Get-Process -Name YAAM -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) {
     $env:YAAM_UPDATE_FAILURE = 'busy'
     throw 'busy'
@@ -46,6 +53,7 @@ try {
 } catch {
   if ($_.Exception.GetBaseException().NativeErrorCode -eq 1223) { $env:YAAM_UPDATE_FAILURE = 'cancelled' }
 } finally {
+  if ($null -ne $installer) { $installer.Dispose() }
   Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
   try { [IO.Directory]::Delete([IO.Path]::GetDirectoryName($file)) } catch {}
   if ($exited) {

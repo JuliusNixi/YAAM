@@ -13,7 +13,7 @@ Download the installer and `SHA256SUMS` from the **same release**. In the downlo
 | Platform | Example command |
 | --- | --- |
 | macOS | `shasum -a 256 YAAM-0.0.2-macOS-arm64.dmg` |
-| Windows PowerShell | `Get-FileHash .\YAAM-0.0.2-Windows-x64-Setup.exe -Algorithm SHA256` |
+| Windows PowerShell | `certutil.exe -hashfile .\YAAM-0.0.2-Windows-x64-Setup.exe SHA256` |
 | Linux | `sha256sum YAAM-0.0.2-Linux-amd64.deb` |
 
 You can also use GitHub CLI to verify the installer’s build provenance. Replace the filename in this example with the name of your installer.

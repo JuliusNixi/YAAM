@@ -404,6 +404,7 @@ test("Windows elevates only verified Setup, respects cancellation and restarts t
   await fs.writeFile(manifest, JSON.stringify({ name: "YAAM", version: "1.10.0", yaamBundledRuntime: true }));
   const harness = String.raw`
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+function Get-FileHash { throw 'Unavailable in this session' }
 function Get-Process {
   [CmdletBinding()]
   param($Id, $Name)
@@ -420,6 +421,13 @@ function Start-Process {
             dir=$WorkingDirectory; failure=$env:YAAM_UPDATE_FAILURE }
   if ($row.failure -and $Error.Count) {
     $row.detail = $Error[0].Exception.Message + ' ' + $Error[0].InvocationInfo.PositionMessage
+  }
+  if ($Verb -and $env:OS -eq 'Windows_NT') {
+    try {
+      $writer = [IO.File]::Open($FilePath, 'Open', 'Write', 'ReadWrite')
+      $writer.Dispose()
+      $row.locked = $false
+    } catch { $row.locked = ($_.Exception.GetBaseException().HResult -band 65535) -eq 32 }
   }
   [Console]::WriteLine(($row | ConvertTo-Json -Compress))
   if ($Verb -and $env:QA_CASE -eq 'denied') {
@@ -448,6 +456,7 @@ function Start-Process {
       const setup = calls.shift();
       assert.equal(setup.path, file, mode + ": " + (setup.detail || "expected Setup first"));
       assert.equal(setup.verb, "RunAs");
+      if (process.platform === "win32") assert.equal(setup.locked, true);
       assert.ok(setup.wait && setup.pass);
       assert.deepEqual(setup.flags, ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCLOSEAPPLICATIONS",
         "/NORESTARTAPPLICATIONS", '/DIR="' + folder + '"']);
