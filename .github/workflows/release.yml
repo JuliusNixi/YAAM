@@ -43,9 +43,6 @@ jobs:
           node packaging/files.cjs --export release-source
           cd release-source
           node --test tests/distribution.test.js tests/release.test.js
-      - name: Check Windows PowerShell update handoff before packaging
-        if: runner.os == 'Windows'
-        run: node --test --test-name-pattern="Windows elevates" tests/app-update.test.js
       - name: Linux build libraries
         if: runner.os == 'Linux'
         run: |
@@ -53,6 +50,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgirepository1.0-dev libcairo2-dev pkg-config python3-dev xvfb xauth desktop-file-utils
       - name: Install build tools from the lockfile
         run: npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+      - name: Test updates and startup statistics before packaging
+        run: node --test tests/app-update.test.js tests/startup-stats.test.js
       - name: Build native installer
         run: npm run release:build
       - name: Install from disk image and test the installed application

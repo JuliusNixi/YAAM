@@ -40,14 +40,32 @@ test("fresh and older profiles default to on, opt-out persists across restarts a
   }
 });
 
-test("one immutable snapshot per process, in Unix seconds, for just the three supported systems", async t => {
+test("the native launch reports the real profile creation time only when available", async t => {
   const dir = settingsPaths(await homeFor(t)).dir;
   await fs.mkdir(dir);
   await fs.writeFile(path.join(dir, "private.txt"), "not included");
-  const birth = Math.floor((await fs.stat(dir)).birthtimeMs / 1000);
+  const birth = process.platform === "linux"
+    ? Number(require("node:child_process").execFileSync("/usr/bin/stat", ["--format=%W", "--", dir], { encoding: "utf8" }))
+    : Math.floor((await fs.stat(dir)).birthtimeMs / 1000);
+  const received = [];
+  const stats = createStartupStats({ dir, send: async data => { received.push(data); return true; } });
+  assert.equal(await stats.start(true), birth > 0 ? "sent" : "unavailable");
+  assert.deepEqual(received.map(data => data.folder_created_at), birth > 0 ? [birth] : []);
+});
+
+test("one immutable snapshot per process, in Unix seconds, for just the three supported systems", async () => {
+  // A new directory can have identical birth and change times. Simulating
+  // Linux must never invoke GNU stat on a Windows or macOS host.
+  const birth = 1700100000;
+  const timeMs = birth * 1000 + 123;
   for (const [platform, name] of [["darwin", "macOS"], ["linux", "Linux"], ["win32", "Windows"]]) {
     const received = [];
-    const stats = createStartupStats({ dir, platform, send: async data => { received.push(data); return true; } });
+    const confirmations = [];
+    const readCreatedAt = (dir, os) => folderCreatedAt(dir, os,
+      async () => ({ isDirectory: () => true, birthtimeMs: timeMs, ctimeMs: timeMs }),
+      async path => { confirmations.push(path); return birth; });
+    const stats = createStartupStats({ dir: "profile", platform, readCreatedAt,
+      send: async data => { received.push(data); return true; } });
     const first = stats.start(true);
     assert.equal(first, stats.start(true));
     assert.equal(await first, "sent");
@@ -57,6 +75,7 @@ test("one immutable snapshot per process, in Unix seconds, for just the three su
     assert.deepEqual(await stats.details(), { data: expected, status: "sent" });
     assert.equal(await stats.start(false), "sent");
     assert.equal(received.length, 1);
+    assert.deepEqual(confirmations, platform === "linux" ? ["profile"] : []);
   }
 });
 
