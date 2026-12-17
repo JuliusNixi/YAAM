@@ -7,6 +7,7 @@ import os
 import re
 import sqlite3
 import stat
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,11 +16,14 @@ from engine.project_layout import CHAT_ID, TERMINAL_FILES, TERMINAL_HISTORY, cha
 TERMINAL_ID = re.compile(r"term-[0-9a-f]{24}")
 CHUNK = 8192
 MAX_CURSOR = (1 << 53) - 1
+TITLE_LIMIT = 100
+_INVALID_TITLE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
+_DUPLICATE = "A terminal in this chat already has this name."
 _COLUMNS = "id,title,shell,cwd,createdAt,entry,cols,rows,last,exitCode,signal,screenAfter"
 _KINDS = {"open", "restart", "resize", "user", "model", "output", "exit"}
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS terminals (
-    id TEXT PRIMARY KEY, title TEXT NOT NULL, shell TEXT NOT NULL, cwd TEXT NOT NULL,
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, titleKey TEXT, shell TEXT NOT NULL, cwd TEXT NOT NULL,
     createdAt TEXT NOT NULL, entry TEXT NOT NULL, cols INTEGER NOT NULL, rows INTEGER NOT NULL,
     last INTEGER NOT NULL DEFAULT 0, exitCode INTEGER, signal INTEGER, screenAfter INTEGER NOT NULL DEFAULT 0
 );
@@ -40,6 +44,79 @@ CREATE TABLE IF NOT EXISTS screens (
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def title_key(title):
+    """Compare labels the same way for UI edits, MCP creation and name lookup."""
+    # Keep joiners in the displayed name (e.g. emoji), but don't let an
+    # invisible character distinguish two otherwise identical names.
+    visible = "".join(c for c in title if unicodedata.category(c) != "Cf" and c not in "\ufe0e\ufe0f")
+    return " ".join(unicodedata.normalize("NFKC", visible).casefold().split())
+
+
+def clean_title(value):
+    title = unicodedata.normalize("NFC", value) if isinstance(value, str) else None
+    if title is None or len(title) > TITLE_LIMIT or _INVALID_TITLE.search(title):
+        raise ValueError("Use a single-line terminal title of at most 100 characters.")
+    title = " ".join(title.split())
+    if not title_key(title):
+        raise ValueError("Enter a terminal name.")
+    return title
+
+
+def _has_title_column(db):
+    return any(row["name"] == "titleKey" for row in db.execute("PRAGMA table_info(terminals)"))
+
+
+def _titles_ready(db):
+    # An older YAAM can append unkeyed terminals to an upgraded project.
+    # This lookup uses terminal_titles and never reads the output stream.
+    return _has_title_column(db) and db.execute(
+        "SELECT 1 FROM terminals WHERE titleKey IS NULL AND last>0 LIMIT 1").fetchone() is None
+
+
+def _legacy_titles(db):
+    """Reserve current names, then the first occurrence of each old name including suffixes."""
+    titles, used, pending = {}, set(), []
+    order = "titleKey IS NULL, rowid" if _has_title_column(db) else "rowid"
+    for identity, title in db.execute(f"SELECT id,title FROM terminals WHERE last>0 ORDER BY {order}"):
+        try:
+            title = clean_title(title)
+        except ValueError:
+            title = ""
+        key = title_key(title)
+        if not title or key in used:
+            pending.append((identity, title))
+        else:
+            titles[identity] = title
+            used.add(key)
+    counters = {}
+    for identity, base in pending:
+        key = title_key(base)
+        n = counters.get(key, 2 if base else 1)
+        while True:
+            suffix = f" ({n})" if base else f" {n}"
+            name = (base or "Terminal")[:TITLE_LIMIT - len(suffix)].rstrip() + suffix
+            n += 1
+            if title_key(name) not in used:
+                break
+        counters[key] = n
+        titles[identity] = name
+        used.add(title_key(name))
+    return titles
+
+
+def _prepare_titles(db):
+    # Migrate metadata and install the constraint in the same transaction.
+    # Readers of older projects need no write access to see the same names.
+    with db:
+        if not _titles_ready(db):
+            db.execute("BEGIN IMMEDIATE")
+            if not _has_title_column(db):
+                db.execute("ALTER TABLE terminals ADD COLUMN titleKey TEXT")
+            db.executemany("UPDATE terminals SET title=?,titleKey=? WHERE id=? AND titleKey IS NULL",
+                           ((title, title_key(title), identity) for identity, title in _legacy_titles(db).items()))
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS terminal_titles ON terminals(titleKey)")
 
 
 def history_path(root, chat_id):
@@ -84,7 +161,8 @@ def _connect(path, *, create=False):
             db.execute("PRAGMA journal_mode=DELETE")
             db.execute("PRAGMA synchronous=NORMAL")
             db.executescript(_SCHEMA)
-        return db
+            _prepare_titles(db)
+        return db, None if create or _titles_ready(db) else _legacy_titles(db)
     except Exception:
         db.close()
         raise
@@ -98,10 +176,12 @@ def inventory(scope):
         path = history_path(scope["root"], scope["chat_id"])
         if not path.exists():
             return []
-        db = _connect(path)
+        db, legacy = _connect(path)
         try:
-            return [dict(id=row["id"], shell=row["shell"], cursor=row["last"])
-                    for row in db.execute("SELECT id,shell,last FROM terminals WHERE last>0 ORDER BY rowid DESC LIMIT 16")
+            titles = legacy or {}
+            return [dict(id=row["id"], title=clean_title(titles.get(row["id"], row["title"])),
+                         shell=row["shell"], cursor=row["last"])
+                    for row in db.execute("SELECT id,title,shell,last FROM terminals WHERE last>0 ORDER BY rowid DESC LIMIT 16")
                     if TERMINAL_ID.fullmatch(row["id"]) and re.fullmatch(r"[a-z0-9_-]{1,32}", row["shell"])
                     and type(row["last"]) is int and 0 <= row["last"] <= MAX_CURSOR]
         finally:
@@ -110,12 +190,14 @@ def inventory(scope):
         return []
 
 
-def _record(row):
+def _record(row, legacy):
     """Validate persisted screen sizes before passing them to a PTY or xterm."""
     data = dict(row)
+    if legacy:
+        data["title"] = legacy.get(data["id"], data["title"])
     if (not all(isinstance(data[key], str) for key in ("id", "title", "shell", "cwd", "createdAt", "entry"))
             or not TERMINAL_ID.fullmatch(data["id"]) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", data["shell"])
-            or len(data["title"]) > 100 or len(data["entry"]) > 256 or len(data["createdAt"]) > 64
+            or len(data["title"]) > TITLE_LIMIT or len(data["entry"]) > 256 or len(data["createdAt"]) > 64
             or type(data["cols"]) is not int or not 2 <= data["cols"] <= 1000
             or type(data["rows"]) is not int or not 1 <= data["rows"] <= 500
             or type(data["last"]) is not int or not 1 <= data["last"] <= MAX_CURSOR
@@ -150,7 +232,7 @@ def rewind(home, positions, discarded_entries):
                     continue  # Older transcript with no turn checkpoint.
                 prior = (positions or {}).get(identity)
                 if not prior:
-                    history.db.execute("UPDATE terminals SET last=0 WHERE id=?", (identity,))
+                    history.db.execute("UPDATE terminals SET last=0,titleKey=NULL WHERE id=?", (identity,))
                 elif prior[0] < end:
                     history.db.execute("INSERT OR REPLACE INTO retired VALUES(?,?,?)",
                                        (identity, prior[0] + 1, end))
@@ -162,7 +244,7 @@ def rewind(home, positions, discarded_entries):
 
 class History:
     def __init__(self, path, *, writable=True):
-        self.db = _connect(path, create=writable)
+        self.db, self.legacy = _connect(path, create=writable)
 
     def close(self):
         self.db.close()
@@ -171,10 +253,40 @@ class History:
         row = self.db.execute(f"SELECT {_COLUMNS} FROM terminals WHERE id=? AND last>0", (identity,)).fetchone()
         if row is None:
             raise ValueError("Unknown terminal in this chat.")
-        return _record(row)
+        return _record(row, self.legacy)
 
-    def list(self):
-        return [_record(row) for row in self.db.execute(f"SELECT {_COLUMNS} FROM terminals WHERE last>0 ORDER BY rowid")]
+    def list(self, title=None):
+        query = f"SELECT {_COLUMNS} FROM terminals WHERE last>0"
+        if title is not None:
+            key = title_key(clean_title(title))
+            if self.legacy is None:
+                return [_record(row, None) for row in self.db.execute(query + " AND titleKey=?", (key,))]
+            return [self.get(identity) for identity, name in self.legacy.items() if title_key(name) == key]
+        return [_record(row, self.legacy) for row in self.db.execute(query + " ORDER BY rowid")]
+
+    def new_title(self, title, prefix="Terminal"):
+        if title is not None:
+            name = clean_title(title)
+            if self.db.execute("SELECT 1 FROM terminals WHERE titleKey=?", (title_key(name),)).fetchone():
+                raise ValueError(_DUPLICATE)
+            return name
+        # Don't walk all names or recycle the first automatic name on every rename.
+        n = self.db.execute("SELECT COALESCE(MAX(rowid), 0) + 1 FROM terminals").fetchone()[0]
+        while self.db.execute("SELECT 1 FROM terminals WHERE titleKey=?", (title_key(f"{prefix} {n}"),)).fetchone():
+            n += 1
+        return clean_title(f"{prefix} {n}")
+
+    def rename(self, identity, title):
+        title = clean_title(title)
+        with self.db:
+            try:
+                changed = self.db.execute("UPDATE terminals SET title=?,titleKey=? WHERE id=? AND last>0",
+                                          (title, title_key(title), identity))
+            except sqlite3.IntegrityError as exc:
+                raise ValueError(_DUPLICATE) from exc
+            if not changed.rowcount:
+                raise ValueError("Unknown terminal in this chat.")
+        return self.get(identity)
 
     def start(self, identity, title, shell, cwd, entry, cols, rows, *, restart=False):
         at = now()
@@ -183,8 +295,12 @@ class History:
                 self.db.execute("UPDATE terminals SET shell=?,cwd=?,cols=?,rows=?,exitCode=NULL,signal=NULL,screenAfter=0 WHERE id=?",
                                 (shell, cwd, cols, rows, identity))
             else:
-                self.db.execute("INSERT INTO terminals(id,title,shell,cwd,createdAt,entry,cols,rows) VALUES(?,?,?,?,?,?,?,?)",
-                                (identity, title, shell, cwd, at, entry, cols, rows))
+                title = clean_title(title) if title else self.new_title(None)
+                try:
+                    self.db.execute("INSERT INTO terminals(id,title,titleKey,shell,cwd,createdAt,entry,cols,rows) VALUES(?,?,?,?,?,?,?,?,?)",
+                                    (identity, title, title_key(title), shell, cwd, at, entry, cols, rows))
+                except sqlite3.IntegrityError as exc:
+                    raise ValueError(_DUPLICATE) from exc
             self._insert(identity, "restart" if restart else "open", shell, at)
         return self.get(identity)
 

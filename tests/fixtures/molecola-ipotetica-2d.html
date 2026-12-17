@@ -1,0 +1,65 @@
+<div id="molecule-x17">
+  <h3>X-17 · C₁₂H₂₀O₅</h3>
+  <svg class="molecule-drawing" role="img" aria-labelledby="x17-title x17-desc" style="display:block;width:100%">
+    <title id="x17-title">Struttura molecolare ipotetica X-17 in due dimensioni</title>
+    <desc id="x17-desc">Formula C12H20O5. Un anello a sei atomi con due ossigeni, due gruppi metile e un sostituente legato attraverso un estere a un anello di ciclopropano con un gruppo idrossimetile. Stereochimica non specificata. La novità e l'esistenza della molecola non sono accertate.</desc>
+    <g class="structure"></g>
+  </svg>
+  <div class="text-small">O = ossigeno · Vertici ed estremità senza simbolo = carbonio · Idrogeni sui carboni omessi</div>
+</div>
+<style>
+  #molecule-x17 .bond { stroke:var(--foreground); stroke-width:1.8; stroke-linecap:round; }
+  #molecule-x17 .oxygen { fill:var(--red); font:inherit; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('molecule-x17');
+  const svg = root.querySelector('.molecule-drawing');
+  const group = root.querySelector('.structure');
+  const atoms = [{x:-5.840,y:-0.908,e:'C',h:3},{x:-4.444,y:-0.358,e:'C',h:1},{x:-4.223,y:1.126,e:'C',h:2},{x:-2.827,y:1.676,e:'O',h:0},{x:-1.653,y:0.742,e:'C',h:1},{x:-0.258,y:1.292,e:'C',h:2},{x:0.916,y:0.359,e:'O',h:0},{x:2.312,y:0.909,e:'C',h:0},{x:2.533,y:2.392,e:'O',h:0},{x:3.486,y:-0.025,e:'C',h:0},{x:2.771,y:-1.343,e:'C',h:2},{x:3.555,y:-2.622,e:'O',h:1},{x:4.909,y:-0.501,e:'C',h:2},{x:4.609,y:0.969,e:'C',h:2},{x:-1.875,y:-0.741,e:'C',h:1},{x:-0.701,y:-1.675,e:'C',h:3},{x:-3.270,y:-1.291,e:'O',h:0}];
+  const bonds = [[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,2],[7,9,1],[9,10,1],[10,11,1],[9,12,1],[12,13,1],[4,14,1],[14,15,1],[14,16,1],[16,1,1],[13,9,1]];
+  const ns = 'http://www.w3.org/2000/svg';
+  function add(tag, attributes, text) {
+    const node = document.createElementNS(ns,tag);
+    Object.entries(attributes).forEach(([k,v]) => node.setAttribute(k,v));
+    if (text) node.textContent = text;
+    group.appendChild(node);
+  }
+  function draw() {
+    const width = root.getBoundingClientRect().width;
+    if (!width) return;
+    const minX = Math.min(...atoms.map(a=>a.x));
+    const maxX = Math.max(...atoms.map(a=>a.x));
+    const minY = Math.min(...atoms.map(a=>a.y));
+    const maxY = Math.max(...atoms.map(a=>a.y));
+    const scale = Math.min(50,(width-56)/(maxX-minX));
+    const height = Math.ceil((maxY-minY)*scale+64);
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    svg.setAttribute('height',height);
+    group.replaceChildren();
+    const points = atoms.map(a => ({...a,x:width/2+(a.x-(minX+maxX)/2)*scale,y:32+(maxY-a.y)*scale}));
+    for (const [i,j,order] of bonds) {
+      const a = points[i], b = points[j];
+      const length = Math.hypot(b.x-a.x,b.y-a.y);
+      const ux=(b.x-a.x)/length, uy=(b.y-a.y)/length;
+      const start=a.e==='O'?11:0, end=b.e==='O'?11:0;
+      for (const offset of order===2?[-2.4,2.4]:[0]) {
+        add('line',{class:'bond',x1:a.x+ux*start-uy*offset,y1:a.y+uy*start+ux*offset,x2:b.x-ux*end-uy*offset,y2:b.y-uy*end+ux*offset});
+      }
+    }
+    points.forEach(a => {
+      if (a.e!=='O') return;
+      add('text',{class:'oxygen',x:a.x,y:a.y,'text-anchor':'middle','dominant-baseline':'central'},'O');
+      if (a.h) add('text',{class:'oxygen',x:a.x+8,y:a.y,'text-anchor':'start','dominant-baseline':'central'},'H');
+    });
+  }
+  // The SVG height changes the observed root; draw outside observer delivery.
+  let drawPending = false;
+  new ResizeObserver(() => {
+    if (drawPending) return;
+    drawPending = true;
+    requestAnimationFrame(() => { drawPending = false; draw(); });
+  }).observe(root);
+  draw();
+})();
+</script>

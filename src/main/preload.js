@@ -75,6 +75,16 @@ contextBridge.exposeInMainWorld("YAAM", {
   exit: () => ipcRenderer.send("app:exit"),
   getSettingsSync: () => ipcRenderer.sendSync("settings:get-sync"),
   getSettings: options => ipcRenderer.invoke("settings:get", options),
+  getStartupStatsInfo: () => ipcRenderer.invoke("settings:startup-stats-info"),
+  setStartupStats: enabled => ipcRenderer.invoke("settings:set-startup-stats", enabled),
+  getUpdateInfo: () => ipcRenderer.invoke("settings:update-info"),
+  checkForUpdates: () => ipcRenderer.invoke("settings:check-updates"),
+  cancelUpdate: () => ipcRenderer.send("settings:cancel-update"),
+  onUpdateProgress: callback => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on("settings:update-progress", listener);
+    return () => { ipcRenderer.removeListener("settings:update-progress", listener); };
+  },
   setTheme: (theme) => ipcRenderer.invoke("settings:set-theme", theme),
   getI18nSync: () => i18nSnapshot ?? (i18nSnapshot = ipcRenderer.sendSync("i18n:get-sync")),
   onLanguageChanged: callback => {

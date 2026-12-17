@@ -3,7 +3,7 @@
   <h1>YAAM</h1>
   <p><strong>One project. Multiple AI agents. The CLIs you already use.</strong></p>
   <p>
-    <a href="https://github.com/JuliusNixi/YAAM/releases/latest"><strong>Download YAAM</strong></a>
+    <a href="#download-yaam"><strong>Download YAAM</strong></a>
     &nbsp; · &nbsp; <a href="#your-first-project">Your first project</a>
     &nbsp; · &nbsp; <a href="docs/distribution.md#run-from-source">Run from source</a>
     &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a>
@@ -29,15 +29,17 @@
 
 ## Download YAAM
 
-Choose an installer for **YAAM 0.0.1** or [see the latest release](https://github.com/JuliusNixi/YAAM/releases/latest) for all downloads, release notes, and SHA-256 checksums.
+**[YAAM 0.0.2 (alpha)](https://github.com/JuliusNixi/YAAM/releases/tag/v0.0.2)** adds a manual update check in **Settings → Advanced**, a control for [startup statistics](#startup-statistics), and names for shared chat terminals. Rename a terminal with the pencil next to its name, then ask an agent to use it by name.
+
+The downloads below are for the **alpha**. If you prefer a stable build, [download the latest stable release](https://github.com/JuliusNixi/YAAM/releases/latest). To move from 0.0.1 to this alpha, install the package for your system manually. The update button checks for newer stable releases only.
 
 | System | Download | Installation |
 | --- | --- | --- |
-| macOS 15 or later | [Apple Silicon](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-arm64.dmg) · [Intel](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-macOS-x64.dmg) | Open the DMG and drag YAAM to Applications. |
-| Windows 11 | [64-bit Intel or AMD](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Windows-x64-Setup.exe) | Run Setup and follow the prompts. You’ll need administrator privileges. |
-| Linux · Ubuntu 24.04 | [AMD64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-amd64.deb) · [ARM64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-arm64.deb) | In your download folder, run `sudo apt install ./YAAM-0.0.1-Linux-$(dpkg --print-architecture).deb`. |
+| macOS 15 or later | [Apple Silicon](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/YAAM-0.0.2-macOS-arm64.dmg) · [Intel](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/YAAM-0.0.2-macOS-x64.dmg) | Open the DMG and drag YAAM to Applications. |
+| Windows 11 | [64-bit Intel or AMD](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/YAAM-0.0.2-Windows-x64-Setup.exe) | Run Setup and follow the prompts. You’ll need administrator privileges. |
+| Linux · Ubuntu 24.04 | [AMD64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/YAAM-0.0.2-Linux-amd64.deb) · [ARM64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/YAAM-0.0.2-Linux-arm64.deb) | In your download folder, run `sudo apt install ./YAAM-0.0.2-Linux-$(dpkg --print-architecture).deb`. |
 
-> **Before you install**, [verify your download](docs/distribution.md#verify-your-download) against [SHA256SUMS](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/SHA256SUMS). In version 0.0.1, the macOS app has an ad hoc signature, with no Developer ID signature or Apple notarization. The Windows installer has no Authenticode signature from the publisher. Your operating system may warn you or block the app.
+> **Before you install**, [verify your download](docs/distribution.md#verify-your-download) against [SHA256SUMS](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.2/SHA256SUMS). In this alpha, the macOS app has an ad hoc signature, with no Developer ID signature or Apple notarization. The Windows installer has no Authenticode signature from the publisher. Your operating system may warn you or block the app.
 
 Each installer includes Electron, the app’s Node.js runtime, Python, and the engine libraries. On Linux, APT also installs the system libraries listed in the package. You can open a project before connecting a provider.
 
@@ -83,6 +85,14 @@ To share results once, mention a chat with `@` and choose its permissions. To re
 YAAM stores your personal preferences in `~/.YAAM`. Review permissions before sharing files or approving commands. A CLI may send content you share with it to its provider. Audio transcription runs locally and downloads its model on first use.
 
 You may need to install Git, a browser, a compiler, or other tools separately, depending on your project.
+
+### Startup statistics
+
+To help improve YAAM, **Settings → Advanced → Share startup statistics** is on by default. The information button shows the exact values for this launch and whether the server confirmed receipt. Switch sharing off to prevent future reports. To opt out before the first launch, set `YAAM_DISABLE_STARTUP_STATS=1` in the environment used to launch YAAM.
+
+YAAM makes one HTTPS request per launch to `stats.yaam.dev`. It includes only the launch time and the creation time of `~/.YAAM` in Unix seconds, plus Windows, Linux or macOS. A missing creation time skips the report. There is no retry or offline queue.
+
+The report contains no account or device IDs, names, chat content, files or paths. The folder timestamp estimates when YAAM was installed and can link launches of the same installation. The server sees the source IP during the connection but does not log it or store it in SQLite.
 
 ## Development and support
 

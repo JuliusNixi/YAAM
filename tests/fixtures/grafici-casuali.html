@@ -1,0 +1,141 @@
+<div id="grafici-casuali-italiani">
+  <style>
+    #grafici-casuali-italiani { color: var(--foreground); }
+    #grafici-casuali-italiani section + section { margin-top: 28px; }
+    #grafici-casuali-italiani h3 { margin: 0 0 12px; }
+    #grafici-casuali-italiani .pie-layout { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: center; gap: 16px; }
+    #grafici-casuali-italiani .plot { min-width: 0; }
+    #grafici-casuali-italiani .chart { display: block; width: 100%; overflow: visible; }
+    #grafici-casuali-italiani .chart text { fill: var(--foreground); font-size: 12px; }
+    #grafici-casuali-italiani .chart .domain, #grafici-casuali-italiani .chart .tick line { stroke: var(--border); }
+    #grafici-casuali-italiani .legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    #grafici-casuali-italiani .legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+    #grafici-casuali-italiani .swatch { width: 10px; height: 10px; border-radius: 50%; }
+    @media (max-width: 430px) {
+      #grafici-casuali-italiani .pie-layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      #grafici-casuali-italiani .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+    }
+  </style>
+
+  <section aria-labelledby="random-pie-title">
+    <h3 id="random-pie-title">Grafico a torta · Gusti di gelato preferiti</h3>
+    <div class="pie-layout">
+      <div class="plot" data-pie></div>
+      <ul class="legend tabular-nums" aria-label="Preferenze di 100 persone, dati inventati">
+        <li><span class="swatch" style="background:var(--viz-series-1)"></span><span>Cioccolato</span><span>35%</span></li>
+        <li><span class="swatch" style="background:var(--viz-series-2)"></span><span>Pistacchio</span><span>25%</span></li>
+        <li><span class="swatch" style="background:var(--viz-series-3)"></span><span>Fragola</span><span>20%</span></li>
+        <li><span class="swatch" style="background:var(--viz-series-4)"></span><span>Limone</span><span>12%</span></li>
+        <li><span class="swatch" style="background:var(--viz-series-5)"></span><span>Vaniglia</span><span>8%</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="random-hist-title">
+    <h3 id="random-hist-title">Istogramma · Tempi di attesa di 40 clienti</h3>
+    <div class="plot" data-histogram></div>
+  </section>
+
+  <section aria-labelledby="random-timeline-title">
+    <h3 id="random-timeline-title">Timeline · Un progetto immaginario</h3>
+    <div class="plot" data-timeline></div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(() => {
+  const root = document.getElementById('grafici-casuali-italiani');
+  const flavors = [
+    {name: 'Cioccolato', value: 35}, {name: 'Pistacchio', value: 25},
+    {name: 'Fragola', value: 20}, {name: 'Limone', value: 12}, {name: 'Vaniglia', value: 8}
+  ];
+  const waits = [12,7,18,21,11,4,16,13,24,9,15,10,19,6,12,22,17,28,8,14,3,16,11,20,13,5,18,12,26,21,10,19,8,15,23,14,1,17,6,13];
+  const milestones = [
+    {day: 1, name: 'Nasce l’idea'},
+    {day: 3, name: 'Prima bozza'},
+    {day: 6, name: 'Prototipo pronto'},
+    {day: 10, name: 'Test e ritocchi'},
+    {day: 12, name: 'Lancio del progetto'}
+  ];
+  function figure(container, height, description) {
+    const width = Math.max(1, container.getBoundingClientRect().width);
+    const svg = d3.select(container).selectAll('svg').data([null]).join('svg')
+      .attr('class', 'chart').attr('viewBox', `0 0 ${width} ${height}`)
+      .attr('height', height).attr('role', 'img').attr('aria-label', description);
+    svg.selectAll('*').remove();
+    svg.append('title').text(description);
+    return {svg, width};
+  }
+  function removeOverlaps(svg) {
+    const fixed = svg.selectAll('.axis-title').nodes().map(n => n.getBoundingClientRect());
+    const overlap = (a, b) => a.left < b.right + 4 && a.right + 4 > b.left && a.top < b.bottom + 4 && a.bottom + 4 > b.top;
+    svg.selectAll('.tick text, .value-label').each(function() {
+      const rect = this.getBoundingClientRect();
+      if (fixed.some(other => overlap(rect, other))) this.style.visibility = 'hidden';
+      else fixed.push(rect);
+    });
+  }
+  function drawPie(container) {
+    const {svg, width} = figure(container, 216, 'Preferenze inventate di 100 persone: cioccolato 35%, pistacchio 25%, fragola 20%, limone 12%, vaniglia 8%.');
+    const radius = Math.min(width / 2 - 8, 100);
+    const arc = d3.arc().innerRadius(0).outerRadius(radius);
+    svg.append('g').attr('transform', `translate(${width / 2},108)`)
+      .selectAll('path').data(d3.pie().sort(null).value(d => d.value)(flavors)).join('path')
+      .attr('d', arc).attr('fill', (d, i) => `var(--viz-series-${i + 1})`)
+      .attr('data-tooltip', d => `${d.data.name}: ${d.data.value}%`);
+  }
+  function drawHistogram(container) {
+    const {svg, width} = figure(container, 270, 'Dati inventati. Tempi di attesa: da 0 a meno di 5 minuti, 3 clienti; da 5 a meno di 10, 7; da 10 a meno di 15, 12; da 15 a meno di 20, 10; da 20 a meno di 25, 6; da 25 a 30, 2.');
+    const extent = d3.extent(waits);
+    const domain = [Math.floor(extent[0] / 5) * 5, Math.ceil(extent[1] / 5) * 5];
+    const bins = d3.bin().domain(domain).thresholds(d3.range(domain[0] + 5, domain[1], 5))(waits);
+    const left = 64, right = width - 16, top = 16, bottom = 214;
+    const x = d3.scaleLinear().domain(domain).range([left, right]);
+    const maxCount = d3.extent(bins, d => d.length)[1];
+    const y = d3.scaleLinear().domain([0, maxCount * 1.25]).nice().range([bottom, top]);
+    svg.append('rect').attr('data-chart-frame', '').attr('x', left).attr('y', top)
+      .attr('width', right - left).attr('height', bottom - top).attr('fill', 'none').attr('stroke', 'var(--border)');
+    svg.append('g').selectAll('line').data(y.ticks(4).filter(n => n > 0)).join('line')
+      .attr('x1', left).attr('x2', right).attr('y1', y).attr('y2', y).attr('stroke', 'var(--border)');
+    svg.append('g').selectAll('rect').data(bins).join('rect')
+      .attr('x', d => x(d.x0)).attr('width', d => x(d.x1) - x(d.x0))
+      .attr('y', d => y(d.length)).attr('height', d => bottom - y(d.length))
+      .attr('fill', 'var(--viz-series-1)')
+      .attr('data-tooltip', d => `${d.x0}–${d.x1} minuti: ${d.length} clienti`);
+    svg.append('g').selectAll('text').data(bins).join('text').attr('class', 'value-label')
+      .attr('x', d => x((d.x0 + d.x1) / 2)).attr('y', d => y(d.length) - 8)
+      .attr('text-anchor', 'middle').text(d => d.length);
+    const ticks = width < 420 ? d3.range(domain[0], domain[1] + 1, 10) : d3.range(domain[0], domain[1] + 1, 5);
+    svg.append('g').attr('transform', `translate(0,${bottom})`).call(d3.axisBottom(x).tickValues(ticks).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('d')).tickSizeOuter(0));
+    svg.append('text').attr('class', 'axis-title').attr('data-axis', 'x')
+      .attr('x', (left + right) / 2).attr('y', 258).attr('text-anchor', 'middle').text('Tempo di attesa (minuti)');
+    svg.append('text').attr('class', 'axis-title').attr('data-axis', 'y')
+      .attr('transform', `translate(17,${(top + bottom) / 2}) rotate(-90)`)
+      .attr('text-anchor', 'middle').text('Clienti (numero)');
+    removeOverlaps(svg);
+  }
+  function drawTimeline(container) {
+    const {svg, width} = figure(container, 250, 'Progetto immaginario, luglio 2026: 1 luglio nasce l’idea; 3 luglio prima bozza; 6 luglio prototipo pronto; 10 luglio test e ritocchi; 12 luglio lancio del progetto. Le distanze verticali rappresentano il tempo trascorso.');
+    const extent = d3.extent(milestones, d => d.day);
+    const y = d3.scaleLinear().domain(extent).range([42, 226]);
+    svg.append('text').attr('x', 10).attr('y', 15).text('Luglio 2026');
+    svg.append('line').attr('x1', 18).attr('x2', 18).attr('y1', y(extent[0])).attr('y2', y(extent[1]))
+      .attr('stroke', 'var(--border)').attr('stroke-width', 2);
+    const mark = svg.append('g').selectAll('g').data(milestones).join('g')
+      .attr('transform', d => `translate(0,${y(d.day)})`);
+    mark.append('circle').attr('cx', 18).attr('r', 5).attr('fill', 'var(--viz-series-1)');
+    mark.append('text').attr('x', 35).attr('dy', '0.35em').text(d => `${d.day} lug`);
+    mark.append('text').attr('x', 95).attr('dy', '0.35em').text(d => d.name);
+    removeOverlaps(svg);
+  }
+  [[root.querySelector('[data-pie]'), drawPie], [root.querySelector('[data-histogram]'), drawHistogram], [root.querySelector('[data-timeline]'), drawTimeline]].forEach(([container, draw]) => {
+    let lastWidth = -1;
+    new ResizeObserver(() => {
+      const width = container.getBoundingClientRect().width;
+      if (width > 0 && width !== lastWidth) { lastWidth = width; draw(container); }
+    }).observe(container);
+    draw(container);
+  });
+})();
+</script>

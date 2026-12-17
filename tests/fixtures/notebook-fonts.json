@@ -1,0 +1,4 @@
+{
+  "title": "Controllo del flusso di esecuzione in OCaml",
+  "source": "# <font color=\"red\">Controllo del flusso di esecuzione in OCaml</font>\n\nIn OCaml (nel suo <font color=red>cuore funzionale</font>) i costrutti di base per il controllo del flusso sono:\n\n- l'*espressione di scelta condizionale* (`if`)\n- la **ricorsione**"
+}

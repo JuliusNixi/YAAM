@@ -1,7 +1,10 @@
 const { createAppProcesses, settleCleanup } = require("./app-processes");
+const updateFailure = process.env.YAAM_UPDATE_FAILURE;
+delete process.env.YAAM_UPDATE_FAILURE;
 // Set ownership before any service captures the environment or launches work.
 const appProcesses = createAppProcesses({ preservePids: () => app.getAppMetrics().map(entry => entry.pid) });
 const providerCatalog = require("../shared/provider-catalog");
+const { applicationVersion, versionLabel } = require("../shared/app-version");
 const { identifierLabels, foldIdentifierLabel } = require("./chat-identifier");
 const { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, nativeTheme, Notification, protocol, screen, shell, systemPreferences, webContents } = require("electron");
 const { SCHEME: HTML_PREVIEW_SCHEME, PRIVILEGES: HTML_PREVIEW_PRIVILEGES, createHtmlPreviewProtocol } = require('./html-preview-protocol');
@@ -223,8 +226,8 @@ function creditsText() {
 function applyAboutPanel() {
   app.setAboutPanelOptions({
     applicationName: "YAAM",
-    applicationVersion: app.getVersion() || "0.0.1",
-    version: app.getVersion() || require("../../package.json").version,
+    applicationVersion: versionLabel(),
+    version: applicationVersion(),
     credits: creditsText(),
   });
 }
@@ -499,6 +502,7 @@ async function requestQuit({ beforeExit } = {}) {
   let stoppingChats = false;
 
   try {
+    if (!beforeExit) await appUpdates.stop();
     await projectChange;
     if (projectRoot && projectDirty && win && !win.isDestroyed()) {
       const { response } = await dialog.showMessageBox(win, {
@@ -549,9 +553,11 @@ function exitApplication(code, { saveChatState = false, beforeExit } = {}) {
     if (!stoppedCleanly) await appProcesses.stop();
     if (saveChatState && !await flushChatPendingState({ closing: !stoppedCleanly })) return false;
     quitting = true;
+    startupStats.cancel();
     internet?.stop();
+    // Let a pending opt-out reach disk before closing the preferences engine.
     // A worker can take eight seconds to finish its current frame/input RPC.
-    await settleCleanup([() => rdp.close(), () => chatTerminals.close()], 15000);
+    await settleCleanup([() => rdp.close(), () => chatTerminals.close(), () => savingStartupStats], 15000);
     await settleCleanup([
       () => leaveCodeWorkspace(mainWindow()),
       () => stopTranscribeWorker(),
@@ -2040,7 +2046,7 @@ const { setManageChatHandler } = require("./chat-manage-dispatch");
 const { executeChatAction } = require("./chat-manage");
 const chatTerminals = require("./chat-terminals").registerChatTerminals({
   ipcMain, projectPage: rendererFile("project.html"), pages: projectPageContents,
-  getRoot: () => chatTransitions || quitting ? null : projectRoot, locale: () => app.getLocale(),
+  getRoot: () => chatTransitions || quitting ? null : projectRoot, locale: () => app.getLocale(), translate: t,
 });
 const rdp = require("./chat-rdp").registerChatRdp({
   ipcMain, engine: engineService, projectPage: rendererFile("project.html"),
@@ -2505,6 +2511,34 @@ ipcMain.handle("app:credits", () => {
   showCredits();
 });
 
+const { registerAppUpdates, isSettingsPage } = require("./app-update");
+const appUpdates = registerAppUpdates({
+  app, ipcMain, mainWindow, requestQuit,
+  canUpdate: () => !projectRoot && !projectChange && !quitInProgress && !quitting,
+});
+
+const startupStats = require("./startup-stats").createStartupStats({ dir: settingsPaths().dir });
+ipcMain.handle("settings:startup-stats-info", event =>
+  isSettingsPage(event, mainWindow()) ? startupStats.details() : null);
+let savingStartupStats = null;
+ipcMain.handle("settings:set-startup-stats", async (event, enabled) => {
+  if (!isSettingsPage(event, mainWindow()) || typeof enabled !== "boolean" ||
+      !generalSettings || savingStartupStats || quitting || quitInProgress) return false;
+  const previous = generalSettings.startupStats;
+  if (!enabled) startupStats.cancel();
+  generalSettings.startupStats = enabled;
+  try {
+    savingStartupStats = saveGeneralSettings(generalSettings);
+    await savingStartupStats;
+    return true;
+  } catch {
+    generalSettings.startupStats = previous;
+    return false;
+  } finally {
+    savingStartupStats = null;
+  }
+});
+
 ipcMain.handle("settings:open-data-folder", async (event) => {
   const { dir } = settingsPaths();
   try {
@@ -2525,6 +2559,7 @@ ipcMain.handle("settings:open-data-folder", async (event) => {
 });
 
 ipcMain.handle("settings:reset", async (event) => {
+  if (appUpdates.busy) return { reset: false };
   const win = BrowserWindow.fromWebContents(event.sender);
   const { response } = await dialog.showMessageBox(win, {
     type: "warning",
@@ -2535,7 +2570,7 @@ ipcMain.handle("settings:reset", async (event) => {
     message: t("Reset all YAAM settings?"),
     detail: t("This deletes the YAAM settings folder and closes the app. Your project data is kept."),
   });
-  if (response !== 1) {
+  if (response !== 1 || appUpdates.busy) {
     return { reset: false };
   }
 
@@ -2646,6 +2681,15 @@ app.whenReady().then(async () => {
   // Discard saved connections to missing CLIs before any window can use them.
   const missing = await checkInstalledConnectors();
   createWindow();
+  // Never send from offline QA runs or retry when another window opens.
+  void startupStats.start(generalSettings.startupStats === true &&
+    !app.commandLine.hasSwitch("disable-background-networking") && process.env.YAAM_DISABLE_STARTUP_STATS !== "1");
+  if (app.isPackaged && updateFailure) {
+    const message = updateFailure === "cancelled" ? t("Update cancelled.") :
+      updateFailure === "busy" ? t("Close other copies of YAAM and try again.") :
+      t("Could not install the update. Please try again.");
+    void dialog.showMessageBox(mainWindow(), { type: "warning", title: t("Software updates"), message });
+  }
   void reportConnectorCheck(checkStartupLogins(), missing);
   // Toasts clicked in the Action Center after their object was released, or
   // after YAAM restarted, arrive here with their launch arguments.

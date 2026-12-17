@@ -6862,7 +6862,8 @@ textarea {
 }
 
 /* Icons8 iOS Information: https://icons8.com/icon/37212/information */
-.run-info-icon {
+.run-info-icon,
+.settings-info-icon {
   display: block;
   width: 1.1rem;
   height: 1.1rem;

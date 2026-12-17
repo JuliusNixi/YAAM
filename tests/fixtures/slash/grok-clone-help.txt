@@ -1,0 +1,5 @@
+Usage: grok clone [OPTIONS] <URL> [DIR]
+
+Arguments:
+  <URL>  Remote repository URL
+  [DIR]  Destination directory

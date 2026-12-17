@@ -1,5 +1,5 @@
-// An explicit manifest keeps the developer's projects, profiles and QA material
-// out of Git and out of the application. No recursive copy of the workspace.
+// The repository also contains development tools, fixtures and documentation.
+// Keep them separate from release inputs and from the installed application.
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -9,12 +9,21 @@ const metadata = [
   '.gitattributes', '.gitignore', '.github/workflows/release.yml',
   'package.json', 'package-lock.json',
 ];
+const development = [
+  'scripts/*.{cjs,js,py}', 'docs/*.{md,patch}',
+  'tests/*.{js,cjs,py}', 'tests/helpers/*.{js,cjs}',
+  'tests/fixtures/*.{js,cjs,py,html,json,mov,heic,wav}', 'tests/fixtures/slash/*.txt',
+];
+const migrationSources = [
+  'docs/archivio/migrazione/project-layout-migrate.test.js',
+  'docs/archivio/migrazione/rebrand.md', 'docs/archivio/migrazione/test_rebrand.py',
+];
 const forbidden = /^(?:tests? files (?:di )?yaam|testdev2|yaam-data|kb|codebase|node_modules|__pycache__|dist|evidence|archivio|\.venv.*|\.test-python.*)$/i;
 const valid = /^(?:src|engine|scripts|packaging|tests|docs)\/|^(?:README\.md|LICENSE|THIRD_PARTY\.md)$/;
 
 function safeFile(dir, file) {
   const relative = file.split(path.sep).join('/');
-  if (!metadata.includes(relative) && (!valid.test(relative) || relative.split('/').some(
+  if (!metadata.includes(relative) && !migrationSources.includes(relative) && (!valid.test(relative) || relative.split('/').some(
       part => !part || part.startsWith('.') || forbidden.test(part)))) throw Error('Excluded path: ' + relative);
   if (/[\x00-\x1f\\]|(?:^|\.)(?:old|bak|tmp|pem|key|p12|pfx|pyc)(?:\.|$)/i.test(relative)) {
     throw Error('Unexpected release file: ' + relative);
@@ -35,6 +44,15 @@ function sourceFiles(dir = root) {
     for (const name of matches) files.add(name.split(path.sep).join('/'));
   }
   return [...files].sort().map(name => safeFile(dir, name));
+}
+
+function repositoryFiles(dir = root) {
+  const files = new Set(sourceFiles(dir));
+  const exclude = manifest.files.filter(p => p[0] === '!').map(p => p.slice(1));
+  for (const pattern of [...development, ...migrationSources]) {
+    for (const name of fs.globSync(pattern, { cwd: dir, exclude })) files.add(safeFile(dir, name));
+  }
+  return [...files].sort();
 }
 
 function appFiles(dir = root) {
@@ -61,20 +79,20 @@ function verifyIndex(files) {
     if (!/^100(?:644|755) [0-9a-f]+ 0$/.test(mode) || !expected.delete(file)) throw Error('Unexpected index entry: ' + row);
   }
   if (expected.size) throw Error('Missing from Git: ' + [...expected].join(', '));
-  console.log('Verified ' + files.length + ' release inputs in the Git index.');
+  console.log('Verified ' + files.length + ' repository files in the Git index.');
 }
 
 if (require.main === module) {
-  const files = sourceFiles();
   const [, , option, folder] = process.argv;
+  const files = ['--check', '--repository-null'].includes(option) ? repositoryFiles() : sourceFiles();
   if (option === '--check') verifyIndex(files);
-  else if (option === '--null') process.stdout.write(files.join('\0') + '\0');
+  else if (option === '--null' || option === '--repository-null') process.stdout.write(files.join('\0') + '\0');
   else if (option === '--export' && folder) {
     const output = path.resolve(folder);
     fs.mkdirSync(output, { recursive: false });
     copyFiles(files, output);
     console.log('Exported ' + files.length + ' files.');
-  } else if (option) throw Error('Expected --check, --null or --export <new folder>');
+  } else if (option) throw Error('Expected --check, --null, --repository-null or --export <new folder>');
   else console.log(files.join('\n'));
 }
-module.exports = { root, manifest, appFiles, sourceFiles, copyFiles, safeFile };
+module.exports = { root, manifest, appFiles, sourceFiles, repositoryFiles, copyFiles, safeFile };

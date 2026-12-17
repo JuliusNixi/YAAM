@@ -1,0 +1,11 @@
+Queue a message for an existing session
+
+Usage: codex queue [OPTIONS] --thread <THREAD> --message <TEXT>
+
+Options:
+      --thread <THREAD>
+          Session UUID or exact session name
+      --message <TEXT>
+          Message text to queue
+  -h, --help
+          Print help

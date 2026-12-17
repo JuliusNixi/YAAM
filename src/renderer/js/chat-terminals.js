@@ -40,7 +40,55 @@
     node.addEventListener("click", click);
     return node;
   }
-  function nameOf(record) { return record.title || record.shell; }
+  // One dialog for the entire project window, outside the rerendered thread.
+  const renameDialog = document.getElementById("chat-terminal-rename-dialog");
+  const renameForm = document.getElementById("chat-terminal-rename-form");
+  const renameInput = document.getElementById("chat-terminal-name");
+  const renameMessage = document.getElementById("chat-terminal-rename-error");
+  let editing;
+  function renameError(key) {
+    renameMessage.textContent = key ? t(key) : "";
+    renameMessage.hidden = !key;
+    renameInput.setAttribute("aria-invalid", String(!!key));
+  }
+  function renameBusy(busy) {
+    for (const control of renameDialog.querySelectorAll("input,button")) control.disabled = busy;
+    renameForm.setAttribute("aria-busy", String(busy));
+  }
+  function editName(record, opener, save) {
+    if (renameDialog.open) return;
+    editing = { record, opener, save };
+    renameInput.value = record.title;
+    renameBusy(false);
+    renameError();
+    renameDialog.showModal();
+    renameInput.select();
+  }
+  renameInput.addEventListener("input", () => renameError());
+  document.getElementById("chat-terminal-rename-cancel").addEventListener("click", () => renameDialog.close());
+  renameDialog.addEventListener("cancel", event => { if (editing?.pending) event.preventDefault(); });
+  renameDialog.addEventListener("close", () => {
+    if (renameDialog.open) return;
+    const opener = editing?.opener;
+    editing = null;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  });
+  renameForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const state = editing;
+    if (!state || state.pending) return;
+    const title = renameInput.value.trim();
+    if (!title) { renameError("Enter a terminal name."); renameInput.focus(); return; }
+    state.pending = true;
+    renameBusy(true);
+    const result = await state.save(title);
+    if (editing !== state || !renameDialog.open) return;
+    state.pending = false;
+    renameBusy(false);
+    if (result.ok) renameDialog.close();
+    else { renameError(result.error || "The terminal is unavailable."); renameInput.focus(); }
+  });
+
   function statusOf(record) {
     if (record.stopping) return t("Stopping…");
     if (record.running) return t("Running");
@@ -91,6 +139,16 @@
     let page, historyToken = 0, ready = false, lastInput = null, preview = null, focusWanted = false;
     const call = (action, fields = {}) => host.call(action, { terminal_id: record.id, ...fields });
     const fold = button("fold", "fold", () => { folded = !folded; paint(); updateMount(); });
+    const rename = button("rename", "", () => {
+      if (gone || host.readOnly()) return;
+      editName(record, rename, title => gone || host.readOnly() ? { ok: false } : call("rename_terminal", { title }));
+    });
+    rename.setAttribute("aria-haspopup", "dialog");
+    // Same bundled Icons8 pencil as Rename chat.
+    const pencil = document.createElement("span");
+    pencil.className = "chat-history-rename-icon";
+    pencil.setAttribute("aria-hidden", "true");
+    rename.append(pencil);
     const maximise = button("expand", "expand", () => { expanded = !expanded; viewport.style.height = ""; paint(); scheduleFit(); });
     const interrupt = button("interrupt", "⌃C", () => { input("\x03"); term?.focus(); });
     const stop = button("stop", "stop", () => action("close_terminal"));
@@ -108,7 +166,7 @@
     });
     controls.append(heading, previous, next, back);
     history.append(controls, entries);
-    header.append(fold, title, shell, status, interrupt, clock, maximise, stop, restart);
+    header.append(fold, shell, title, rename, status, interrupt, clock, maximise, stop, restart);
     viewport.append(screen, history);
     footer.append(note, activity, dimensions);
     surface.append(header, viewport, failure, footer);
@@ -133,11 +191,12 @@
       surface.classList.toggle("is-expanded", expanded);
       surface.classList.toggle("is-running", record.running);
       surface.classList.toggle("is-folded", folded);
-      title.textContent = nameOf(record);
-      title.title = [record.shell, record.id, record.cwd].join("\n");
-      label(surface, t("Shared terminal") + " · " + nameOf(record));
-      shell.hidden = !record.title;
-      shell.textContent = record.shell;
+      title.textContent = record.title;
+      title.title = [record.title, record.shell, record.id, record.cwd].join("\n");
+      label(surface, t("Shared terminal") + " · " + record.title);
+      shell.title = shell.textContent = record.shell;
+      rename.hidden = host.readOnly();
+      label(rename, t("Rename terminal") + " · " + record.title);
       status.title = status.textContent = statusOf(record);
       note.textContent = t("Shared terminal");
       note.title = t("Visible output is saved in this chat and can be read by the model.");
@@ -403,7 +462,13 @@
         if (page && target > page.cursor) next.disabled = false;
         if (target > cursor) void pull();
       },
-      destroy() { gone = true; historyToken++; unmount(); surface.remove(); },
+      destroy() {
+        gone = true;
+        if (editing?.record === record) renameDialog.close();
+        historyToken++;
+        unmount();
+        surface.remove();
+      },
     };
   }
 
@@ -487,20 +552,31 @@
         thread.addEventListener("scroll", checkNotice, { passive: true });
       }
       notice.dataset.forTerminal = record.id;
-      const title = t("Model input") + " · " + nameOf(record);
-      notice.querySelector(".chat-terminal-title").textContent = title;
       notice.querySelector(".chat-terminal-preview").textContent = literal(value);
-      label(notice.firstChild, t("Show terminal") + " · " + title + "\n" + literal(value));
+      updateNoticeTitle(record);
+    }
+    function updateNoticeTitle(record) {
+      const title = t("Model input") + " · " + record.title;
+      notice.querySelector(".chat-terminal-title").textContent = title;
+      label(notice.firstChild, t("Show terminal") + " · " + title + "\n" + notice.querySelector(".chat-terminal-preview").textContent);
+    }
+    function updateRow(row, record) {
+      row.title = record.title + " · " + record.shell;
+      row.querySelector(".chat-terminal-title").textContent = record.title;
+      row.querySelector(".chat-terminal-state").textContent = statusOf(record);
+    }
+    function menuRow(record) {
+      const row = button("go", "terminal", () => { menu.hidePopover(); cards.get(record.id)?.reveal(); });
+      row.dataset.forTerminal = record.id;
+      row.append(el("span", "title"), el("span", "state"));
+      updateRow(row, record);
+      return row;
     }
     async function openMenu() {
       if (menu.matches(":popover-open")) { menu.hidePopover(); return; }
       const owner = chat;
       menu.replaceChildren();
-      for (const record of records.values()) {
-        const row = button("go", "terminal", () => { menu.hidePopover(); cards.get(record.id)?.reveal(); });
-        row.append(el("span", "title", nameOf(record)), el("span", "state", statusOf(record)));
-        menu.append(row);
-      }
+      for (const record of records.values()) menu.append(menuRow(record));
       const add = el("div", "options");
       if (!readOnly()) {
         menu.append(el("div", "caption", t("New terminal")), add);
@@ -560,7 +636,16 @@
         cards.get(record.id)?.update(event);
         if (event.modelInput) showNotice(record, event.modelInput);
       }
-      if (event.terminal || event.error) refreshButton();
+      if (event.terminal || event.error) {
+        refreshButton();
+        const current = records.get(event.terminalId);
+        if (current && menu.matches(":popover-open")) {
+          const row = menu.querySelector('[data-for-terminal="' + current.id + '"]');
+          if (row) updateRow(row, current);
+          else menu.insertBefore(menuRow(current), menu.querySelector(".chat-terminal-caption"));
+        }
+        if (current && notice?.dataset.forTerminal === current.id) updateNoticeTitle(current);
+      }
     }
     function select(owner) {
       clear();
@@ -571,10 +656,15 @@
       void call("list_terminals").then(result => {
         if (disposed || version !== revision) return;
         if (!result.ok) { if (result.error) error(result.error); return; }
+        // The user can open the picker before the saved list arrives. Keep
+        // its shell choices and any rows already received from the worker.
+        const showing = menu.matches(":popover-open");
+        const caption = showing && menu.querySelector(".chat-terminal-caption");
         let added = false;
         for (const record of result.terminals) {
           if (records.has(record.id)) continue;
           records.set(record.id, record);
+          if (showing) menu.insertBefore(menuRow(record), caption);
           added = true;
         }
         if (added) refresh();

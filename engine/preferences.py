@@ -69,7 +69,8 @@ def version_of(value):
 
 def defaults(language=None, version=None):
     return dict(theme="dark", language=language, uiScale=1, recentProjects=[], typingHints=hints_default(),
-                notifications="always", connectors=dict.fromkeys(SUPPORTED_PROVIDERS, "unknown"), version=version_of(version))
+                notifications="always", startupStats=True,
+                connectors=dict.fromkeys(SUPPORTED_PROVIDERS, "unknown"), version=version_of(version))
 
 
 def valid(data=None, languages=None):
@@ -87,6 +88,7 @@ def valid(data=None, languages=None):
                 isinstance(p.get(k), str) and p[k].strip() for k in ("name", "path")) for p in projects)
             and ("typingHints" not in data or hints_valid(data["typingHints"]))
             and ("notifications" not in data or data["notifications"] in MODES)
+            and ("startupStats" not in data or type(data["startupStats"]) is bool)
             and isinstance(version, str) and bool(version.strip()) and len(version) <= 64)
 
 
@@ -125,6 +127,8 @@ def load(home=None, languages=None, version=None):
             parsed["recentProjects"] = []
         if parsed.get("notifications") not in MODES:
             parsed["notifications"] = "always"
+        # Older profiles have no switch. A damaged value must never enable sending.
+        parsed["startupStats"] = parsed.get("startupStats", True) is True
         parsed["version"] = version_of(version)
         if not isinstance(parsed.get("language"), str) or not parsed["language"].strip():
             if not first:
@@ -132,7 +136,7 @@ def load(home=None, languages=None, version=None):
             parsed["language"] = first
         if not valid(parsed, languages):
             return {**result, "reason": FIELDS_ERROR}
-        data = {k: parsed[k] for k in ("theme", "uiScale", "language", "typingHints", "notifications", "version")}
+        data = {k: parsed[k] for k in ("theme", "uiScale", "language", "typingHints", "notifications", "startupStats", "version")}
         data["connectors"] = {k: parsed["connectors"][k] for k in SUPPORTED_PROVIDERS}
         data["recentProjects"] = [{k: row[k] for k in ("name", "path")} for row in parsed["recentProjects"]]
         if before.get("version") != data["version"]:

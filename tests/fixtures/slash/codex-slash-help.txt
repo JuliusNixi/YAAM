@@ -1,0 +1,20 @@
+/model                          Choose the active model and reasoning effort
+/compact                        Summarize conversation to free tokens
+/status                         Show current session configuration and token usage
+/init                           Create an AGENTS.md file with instructions for Codex
+/review                         Review current changes and find issues
+/diff                           Show git diff including untracked files
+/mention                        Mention a file
+/mcp                            List configured MCP tools
+/permissions                    Adjust approval mode
+/plan [prompt]                  Enter plan mode
+/new                            Start a new chat during a conversation
+/clear                          Clear the terminal and start a new chat
+/resume                         Resume a saved chat
+/fork                           Fork the current chat
+/logout                         Log out of Codex
+/quit                           Exit Codex
+/exit                           Exit Codex
+/help                           Show available slash commands
+/copy                           Copy the latest completed output
+/feedback                       Send logs to maintainers

@@ -195,9 +195,8 @@ class ChatTerminals:
             raise ValueError("This terminal is already running.")
         previous = history.get(identity) if op == "restart_terminal" else {}
         cols, rows = previous.get("cols", 88), previous.get("rows", 18)
-        title = previous.get("title") or fields.get("title") or ""
-        if not isinstance(title, str) or len(title) > 100 or any(ord(c) < 32 for c in title):
-            raise ValueError("Invalid terminal title.")
+        # Reject a conflicting name before launching even the shell's startup scripts.
+        title = previous["title"] if previous else history.new_title(fields.get("title"), fields.get("prefix", "Terminal"))
         entry = fields.get("entry") or ""
         if not isinstance(entry, str) or len(entry) > 256:
             raise ValueError("Invalid terminal message.")
@@ -206,7 +205,7 @@ class ChatTerminals:
         session = self.spawn(identity, command)
         try:
             session.watch(self.selector)
-            record = history.start(identity, title.strip(), shell, command["cwd"], entry, cols, rows,
+            record = history.start(identity, title, shell, command["cwd"], entry, cols, rows,
                                    restart=bool(previous))
             item = Live(path, chat_id, history, record, session, self.send)
         except Exception:
@@ -259,14 +258,23 @@ class ChatTerminals:
             return dict(terminals=[])
         if action != "create_terminal" and not path.exists():
             raise ValueError("Unknown terminal in this chat.")
-        if action in ("create_terminal", "restart_terminal", "list_terminals", "read_terminal"):
+        if action in ("create_terminal", "restart_terminal", "list_terminals", "read_terminal", "rename_terminal"):
+            if action == "rename_terminal" and cmd.get("model"):
+                raise ValueError("Unknown terminal operation.")
             if item:
                 item.flush()
-            writable = action in ("create_terminal", "restart_terminal")
+            writable = action in ("create_terminal", "restart_terminal", "rename_terminal")
             history = item.history if item else History(path, writable=writable)
             try:
                 if action == "list_terminals":
-                    return dict(terminals=[self.describe(path, row) for row in history.list()])
+                    return dict(terminals=[self.describe(path, row) for row in history.list(fields.get("title"))])
+                if action == "rename_terminal":
+                    record = history.rename(identity, fields.get("title"))
+                    if item:
+                        item.record["title"] = record["title"]
+                    result = self.describe(path, record)
+                    self.send(event="changed", chatId=chat_id, terminalId=identity, cursor=record["last"], terminal=result)
+                    return dict(terminal=result)
                 if action == "read_terminal":
                     page = history.page(identity, after=fields.get("after"), before=fields.get("before"),
                                         screen=not cmd.get("model") and fields.get("screen") is True,

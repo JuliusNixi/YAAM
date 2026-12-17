@@ -1,0 +1,210 @@
+<div id="anfetamina-3d" aria-label="Molecola di anfetamina in tre dimensioni">
+  <div class="viz-row molecule-header">
+    <span>Anfetamina</span>
+    <span class="text-small text-muted">Forma neutra · una conformazione 3D</span>
+  </div>
+  <canvas aria-label="Modello tridimensionale a sfere e bastoncini: 9 atomi di carbonio, 13 di idrogeno e 1 di azoto. Trascina per ruotare; i pulsanti consentono di ruotare anche da tastiera." role="img">Modello dell’anfetamina con un anello benzenico e una catena laterale CH₂–CH(NH₂)–CH₃.</canvas>
+  <div class="viz-row molecule-legend" aria-label="Legenda degli atomi">
+    <span><i class="atom-c" aria-hidden="true"></i>C · Carbonio</span>
+    <span><i class="atom-h" aria-hidden="true"></i>H · Idrogeno</span>
+    <span><i class="atom-n" aria-hidden="true"></i>N · Azoto</span>
+  </div>
+  <div class="viz-controls molecule-controls" aria-label="Controlli del modello">
+    <div class="viz-row" role="group" aria-label="Rotazione">
+      <span class="text-small">Ruota</span>
+      <button class="btn" type="button" data-turn="left" aria-label="Ruota verso sinistra">←</button>
+      <button class="btn" type="button" data-turn="right" aria-label="Ruota verso destra">→</button>
+      <button class="btn" type="button" data-turn="up" aria-label="Ruota verso l’alto">↑</button>
+      <button class="btn" type="button" data-turn="down" aria-label="Ruota verso il basso">↓</button>
+    </div>
+    <div class="viz-row" role="group" aria-label="Ingrandimento">
+      <span class="text-small">Zoom</span>
+      <button class="btn" type="button" data-zoom="out" aria-label="Riduci">−</button>
+      <button class="btn" type="button" data-zoom="in" aria-label="Ingrandisci">+</button>
+    </div>
+  </div>
+  <span class="sr-only" aria-live="polite" data-status></span>
+</div>
+<style>
+  #anfetamina-3d { width:100%; color:var(--foreground); }
+  #anfetamina-3d .molecule-header { justify-content:space-between; }
+  #anfetamina-3d canvas { display:block; width:100%; height:400px; cursor:grab; touch-action:none; }
+  #anfetamina-3d canvas.dragging { cursor:grabbing; }
+  #anfetamina-3d .molecule-legend { justify-content:center; gap:18px; margin:4px 0 18px; }
+  #anfetamina-3d .molecule-legend span { display:inline-flex; align-items:center; gap:7px; }
+  #anfetamina-3d .molecule-legend i { display:inline-block; width:12px; height:12px; border-radius:50%; }
+  #anfetamina-3d .atom-c { background:var(--muted-foreground); }
+  #anfetamina-3d .atom-h { background:var(--background); border:1px solid var(--muted-foreground); }
+  #anfetamina-3d .atom-n { background:var(--blue); }
+  #anfetamina-3d .molecule-controls { justify-content:center; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('anfetamina-3d');
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { canvas.outerHTML = '<p role="alert">Il browser non supporta il disegno del modello 3D.</p>'; return; }
+  // PubChem CID 3007, first computed 3D conformer; coordinates in angstroms.
+  // https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/3007/record/JSON?record_type=3d
+  const raw = [
+    ['N',-3.5849,-0.4599,0.1218],['C',-2.2239,-0.1762,-0.3436],
+    ['C',-1.2222,-0.4574,0.7925],['C',0.2121,-0.2349,0.4021],
+    ['C',-2.1745,1.2729,-0.8278],['C',0.9484,-1.2846,-0.1323],
+    ['C',0.7852,1.0179,0.5809],['C',2.2797,-1.0783,-0.4941],
+    ['C',2.1164,1.2243,0.2190],['C',2.8637,0.1762,-0.3184],
+    ['H',-2.0069,-0.8349,-1.1935],['H',-1.3381,-1.4935,1.1401],
+    ['H',-1.4580,0.1652,1.6671],['H',-1.2278,1.4959,-1.3291],
+    ['H',-2.3048,1.9800,-0.0009],['H',-2.9665,1.4674,-1.5608],
+    ['H',0.5027,-2.2651,-0.2755],['H',0.2158,1.8413,1.0029],
+    ['H',-3.6534,-1.4374,0.4021],['H',-4.2436,-0.3352,-0.6460],
+    ['H',2.8614,-1.8941,-0.9132],['H',2.5715,2.2008,0.3567],
+    ['H',3.9002,0.3369,-0.5999]
+  ];
+  const bonds = [[0,1,1],[0,18,1],[0,19,1],[1,2,1],[1,4,1],[1,10,1],
+    [2,3,1],[2,11,1],[2,12,1],[3,5,2],[3,6,1],[4,13,1],[4,14,1],
+    [4,15,1],[5,7,1],[5,16,1],[6,8,2],[6,17,1],[7,9,2],[7,20,1],
+    [8,9,1],[8,21,1],[9,22,1]];
+  const center = [1,2,3].map(k => (Math.min(...raw.map(a=>a[k])) + Math.max(...raw.map(a=>a[k])))/2);
+  const atoms = raw.map(a => ({el:a[0],p:a.slice(1).map((v,i)=>v-center[i])}));
+  const radius = Math.max(...atoms.map(a => Math.hypot(...a.p))) + 0.4;
+  const sizes = {C:0.32,N:0.34,H:0.21};
+  let rotation = [0,0,0,1], zoom = 1, width = 0, height = 0, scale = 1;
+  let colors, foreground, background, labelFont;
+  const scratch = document.createElement('canvas'); scratch.width = scratch.height = 1;
+  const sc = scratch.getContext('2d', {willReadFrequently:true});
+  function rgb(css) {
+    sc.clearRect(0,0,1,1); sc.fillStyle=css; sc.fillRect(0,0,1,1);
+    return Array.from(sc.getImageData(0,0,1,1).data).slice(0,3);
+  }
+  const cssColor = v => `rgb(${v.map(x=>Math.round(x)).join(',')})`;
+  const mix = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);
+  function palette() {
+    foreground = rgb(getComputedStyle(root).color);
+    colors = Object.fromEntries(['C','H','N'].map(el => [el,rgb(getComputedStyle(root.querySelector('.atom-'+el.toLowerCase())).backgroundColor)]));
+    background = colors.H;
+    const textStyle = getComputedStyle(root.querySelector('.text-small'));
+    labelFont = `500 ${textStyle.fontSize} ${textStyle.fontFamily}`;
+  }
+  function multiply(a,b) {
+    const [x,y,z,w]=a, [X,Y,Z,W]=b;
+    const q=[w*X+x*W+y*Z-z*Y,w*Y-x*Z+y*W+z*X,w*Z+x*Y-y*X+z*W,w*W-x*X-y*Y-z*Z];
+    const length=Math.hypot(...q); return q.map(v=>v/length);
+  }
+  function turn(dx,dy) {
+    const a=Math.hypot(dx,dy); if (!a) return;
+    const s=Math.sin(a/2)/a;
+    rotation=multiply([dy*s,dx*s,0,Math.cos(a/2)],rotation); draw();
+  }
+  function rotate(p) {
+    const [x,y,z,w]=rotation, [px,py,pz]=p;
+    const tx=2*(y*pz-z*py),ty=2*(z*px-x*pz),tz=2*(x*py-y*px);
+    return [px+w*tx+y*tz-z*ty,py+w*ty+z*tx-x*tz,pz+w*tz+x*ty-y*tx];
+  }
+  function project(p) {
+    const perspective=24/(24-p[2]);
+    return {x:width/2+p[0]*scale*perspective,y:height/2-p[1]*scale*perspective,s:scale*perspective};
+  }
+  function draw() {
+    if (!width || !colors) return;
+    ctx.clearRect(0,0,width,height);
+    scale=Math.min(width*0.40,height*0.42)/radius*zoom;
+    const positions=atoms.map(a=>rotate(a.p));
+    const parts=[];
+    bonds.forEach(([a,b,order]) => {
+      const A=positions[a], B=positions[b];
+      // Double bonds use two parallel sticks in the plane of the aromatic ring.
+      let offset=[0,0,0];
+      if (order===2) {
+        const ring=[3,5,6,7,8,9];
+        const rc=[0,1,2].map(k=>ring.reduce((s,i)=>s+positions[i][k],0)/6);
+        const d=B.map((v,k)=>v-A[k]), m=A.map((v,k)=>(v+B[k])/2);
+        let v=rc.map((x,k)=>x-m[k]);
+        const dot=v.reduce((s,x,k)=>s+x*d[k],0)/d.reduce((s,x)=>s+x*x,0);
+        v=v.map((x,k)=>x-dot*d[k]); const length=Math.hypot(...v);
+        offset=v.map(x=>x/length*0.115);
+      }
+      for (let line=0;line<order;line++) {
+        const sign=order===1?0:line===0?-1:1;
+        const start=A.map((v,k)=>v+offset[k]*sign), end=B.map((v,k)=>v+offset[k]*sign);
+        // Small depth-sorted pieces preserve front/back overlap during rotation.
+        for (let j=0;j<20;j++) {
+          const p=start.map((v,k)=>v+(end[k]-v)*j/20);
+          const q=start.map((v,k)=>v+(end[k]-v)*(j+1)/20);
+          parts.push({type:'bond',p,q,z:(p[2]+q[2])/2,el:atoms[j<10?a:b].el,thin:order===2});
+        }
+      }
+    });
+    positions.forEach((p,i)=>parts.push({type:'atom',p,z:p[2],el:atoms[i].el}));
+    parts.sort((a,b)=>a.z-b.z);
+    for (const item of parts) {
+      const p=project(item.p), color=colors[item.el];
+      if (item.type==='bond') {
+        const q=project(item.q);
+        ctx.strokeStyle=cssColor(mix(color,foreground,0.24));
+        ctx.lineWidth=(item.thin?0.085:0.115)*(p.s+q.s)/2;
+        ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+      } else {
+        const r=sizes[item.el]*p.s;
+        const grad=ctx.createRadialGradient(p.x-r*0.32,p.y-r*0.38,r*0.05,p.x,p.y,r);
+        const bright=mix(color,background,0.56);
+        const dark=mix(color,foreground,0.52);
+        grad.addColorStop(0,cssColor(bright));grad.addColorStop(0.55,cssColor(color));grad.addColorStop(1,cssColor(dark));
+        ctx.fillStyle=grad;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+        if (item.el==='H') {ctx.strokeStyle=cssColor(mix(foreground,background,0.5));ctx.lineWidth=0.65;ctx.stroke();}
+        if (r>=10 || item.el==='N') {
+          const contrastA=Math.abs(foreground.reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0)-color.reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0));
+          const contrastB=Math.abs(background.reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0)-color.reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0));
+          ctx.fillStyle=cssColor(contrastA>contrastB?foreground:background);
+          ctx.font=labelFont;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(item.el,p.x,p.y+0.5);
+        }
+      }
+    }
+  }
+  function resize() {
+    width=canvas.getBoundingClientRect().width;
+    height=Math.min(430,Math.max(300,width*0.60));
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.style.height=height+'px';canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);palette();draw();
+  }
+  const pointers=new Map();
+  const distance=()=>{const p=[...pointers.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);};
+  function setZoom(value) {zoom=Math.max(0.6,Math.min(2.4,value));draw();}
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    const old=pointers.get(e.pointerId),oldDistance=pointers.size>=2?distance():0;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>=2){if(oldDistance>0)setZoom(zoom*distance()/oldDistance);}
+    else turn((e.clientX-old.x)*0.009,(e.clientY-old.y)*0.009);
+  });
+  const release=e=>{pointers.delete(e.pointerId);if(!pointers.size)canvas.classList.remove('dragging');};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,release));
+  canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*0.001));},{passive:false});
+  root.querySelectorAll('[data-turn]').forEach(button=>button.addEventListener('click',()=>{
+    const moves={left:[-0.24,0],right:[0.24,0],up:[0,-0.24],down:[0,0.24]};
+    turn(...moves[button.dataset.turn]);root.querySelector('[data-status]').textContent=button.getAttribute('aria-label');
+  }));
+  root.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>{
+    setZoom(zoom*(button.dataset.zoom==='in'?1.15:1/1.15));
+    root.querySelector('[data-status]').textContent='Zoom '+Math.round(zoom*100)+'%';
+  }));
+  // Drawing changes the observed canvas height; defer it to the next paint.
+  let resizePending = false;
+  new ResizeObserver(() => {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => { resizePending = false; resize(); });
+  }).observe(canvas);
+  const themeChanged=()=>{palette();draw();};
+  const themeObserver=new MutationObserver(themeChanged);
+  themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  if(document.body)themeObserver.observe(document.body,{attributes:true,attributeFilter:['class','style','data-theme']});
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChanged);
+  turn(-0.12,0.25);resize();
+})();
+</script>

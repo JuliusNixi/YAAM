@@ -11,7 +11,8 @@ const { cliEnv } = require("../shared/connectors");
 
 const failure = (error = "The terminal is unavailable.") => ({ ok: false, error });
 const fieldsFor = {
-  list_terminals: [], create_terminal: ["shell", "title", "entry"], restart_terminal: ["terminal_id", "shell"],
+  list_terminals: ["title"], create_terminal: ["shell", "title", "entry"], restart_terminal: ["terminal_id", "shell"],
+  rename_terminal: ["terminal_id", "title"],
   write_terminal: ["terminal_id", "text"], read_terminal: ["terminal_id", "after", "before"],
   close_terminal: ["terminal_id"], resize: ["terminal_id", "cols", "rows"], probe: ["terminal_id"], shells: [],
 };
@@ -83,7 +84,7 @@ function worker(child, changed, retired) {
   return { call, stop, active };
 }
 
-function registerChatTerminals({ ipcMain, projectPage, getRoot, pages, locale = () => "", spawn = spawnWorker }) {
+function registerChatTerminals({ ipcMain, projectPage, getRoot, pages, locale = () => "", translate = key => key, spawn = spawnWorker }) {
   let current;
   const waiting = new Map(), cursors = new Map();
   let painting;
@@ -110,7 +111,7 @@ function registerChatTerminals({ ipcMain, projectPage, getRoot, pages, locale = 
   }
   function notify(root, { chatId, terminalId, cursor, terminal, error, modelInput }) {
     const key = JSON.stringify([root, chatId, terminalId]);
-    for (const wake of waiting.get(key) || []) wake();
+    for (const changed of waiting.get(key) || []) changed(cursor, terminal, error);
     if (getRoot() !== root) return;
     const event = { chatId, terminalId, cursor, terminal, error, modelInput };
     // Status and typing should be immediate. During a flood even hidden
@@ -141,9 +142,13 @@ function registerChatTerminals({ ipcMain, projectPage, getRoot, pages, locale = 
     const key = JSON.stringify([root, chatId, fields.terminal_id]);
     let wake, timer;
     const change = new Promise(resolve => { wake = resolve; });
+    // A name change updates the card without adding any terminal output.
+    const changed = (cursor, terminal, error) => {
+      if (error || (terminal && !terminal.running) || cursor > fields.after) wake();
+    };
     if (!waiting.has(key)) waiting.set(key, new Set());
     const listeners = waiting.get(key);
-    listeners.add(wake);
+    listeners.add(changed);
     try {
       const page = await service.call(command);
       if (!page.ok || page.events.length || !page.terminal.running) return page;
@@ -153,21 +158,23 @@ function registerChatTerminals({ ipcMain, projectPage, getRoot, pages, locale = 
       return service.call(command);
     } finally {
       clearTimeout(timer);
-      listeners.delete(wake);
+      listeners.delete(changed);
       if (!listeners.size) waiting.delete(key);
     }
   }
   async function request(root, chatId, action, input, model) {
     if (!root || root !== getRoot() || typeof chatId !== "string" || !CHAT_ID.test(chatId) ||
         typeof action !== "string" || !Object.hasOwn(fieldsFor, action) || !input || typeof input !== "object" ||
-        Array.isArray(input) || (model ? action === "resize" : action === "probe")) return failure();
+        Array.isArray(input) || (model ? action === "resize" || action === "rename_terminal" : action === "probe")) return failure();
     const allowed = [...fieldsFor[action]];
     if (model && action === "write_terminal") allowed.push("version", "cwd");
     if (action === "read_terminal") allowed.push(...(model ? ["wait_ms"] : ["transcript", "screen"]));
     if (Object.keys(input).some(key => !allowed.includes(key))) return failure();
     const { wait_ms: delay, ...fields } = input;
     if (fields.terminal_id !== undefined && (typeof fields.terminal_id !== "string" || !/^term-[a-f0-9]{24}$/.test(fields.terminal_id))) return failure();
+    if (action === "rename_terminal" && (!fields.terminal_id || typeof fields.title !== "string")) return failure();
     if (action === "write_terminal" && (typeof fields.text !== "string" || !fields.text || Buffer.byteLength(fields.text) > 65536)) return failure();
+    if (action === "create_terminal" && fields.title == null) fields.prefix = translate("Terminal");
     if (action === "create_terminal" || action === "restart_terminal") fields.locale = locale();
     try {
       // Chats without terminals incur no worker, database or history scan.

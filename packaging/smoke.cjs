@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { version } = require('../package.json');
+const { versionLabel } = require('../src/shared/app-version');
 
 function isolatedEnv(home, temp) {
   const clean = {};
@@ -16,7 +17,7 @@ function isolatedEnv(home, temp) {
     APPDATA: path.join(home, 'roaming'), LOCALAPPDATA: path.join(home, 'local'),
     XDG_CONFIG_HOME: path.join(home, 'config'), XDG_CACHE_HOME: path.join(home, 'cache'),
     XDG_DATA_HOME: path.join(home, 'data'), YAAM_NOTIFICATIONS_HELPER: 'off',
-    HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' };
+    YAAM_DISABLE_STARTUP_STATS: '1', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' };
 }
 
 async function until(label, check, ms = 60000) {
@@ -90,7 +91,25 @@ async function desktop(executable, project, env, profile) {
     });
     await ready('!!(window.YAAM && document.getElementById("new-project")?.innerText.trim())');
     assert.equal(await evaluate('YAAM.getSettingsSync().version'), version);
-    assert.ok(fs.existsSync(path.join(env.HOME, '.YAAM/YAAM-general-settings.json')));
+    const settings = path.join(env.HOME, '.YAAM/YAAM-general-settings.json');
+    assert.ok(fs.existsSync(settings));
+    // Exercise the real packaged preload and IPC without checking GitHub or
+    // sending launch data from the disposable profile.
+    await evaluate('setTimeout(() => { location.href = "settings.html"; }, 50); true');
+    await ready('!!document.getElementById("app-version")?.textContent');
+    await evaluate('document.querySelector("[data-section=advanced]").click(); true');
+    assert.equal(await evaluate('document.getElementById("app-version").textContent'), 'v. ' + versionLabel());
+    assert.deepEqual(await evaluate('YAAM.getUpdateInfo()'), { version, label: versionLabel(), installed: true });
+    assert.equal(await evaluate('document.getElementById("check-updates").disabled'), false);
+    assert.equal(await evaluate('YAAM.getStartupStatsInfo().then(info => info.status)'), 'disabled');
+    assert.equal(await evaluate('document.getElementById("startup-stats-enabled").checked'), true);
+    await evaluate('document.getElementById("startup-stats-enabled").click(); true');
+    await ready('document.querySelector("#startup-stats-enabled:enabled:not(:checked)") !== null');
+    assert.equal(JSON.parse(fs.readFileSync(settings, 'utf8')).startupStats, false);
+    await evaluate('setTimeout(() => { location.href = "index.html"; }, 50); true');
+    await ready('!!(window.YAAM && document.getElementById("new-project")?.innerText.trim())');
+    assert.equal(await evaluate('YAAM.getSettingsSync().startupStats'), false);
+    console.log('Verified installed version label, update controls and startup statistics opt-out.');
     for (let attempt = 0; attempt < 3; attempt++) {
       const opened = await evaluate('YAAM.openRecentProject(' + JSON.stringify(project) + ')');
       assert.equal(opened?.ok, true, 'Opening the project, attempt ' + (attempt + 1));

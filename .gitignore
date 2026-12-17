@@ -12,15 +12,12 @@ __pycache__/
 /Test Files YAAM/
 /Test Files di YAAM/
 /docs/evidence/
-/docs/archivio/
 /docs/*-evidence.json
 /docs/*-smoke.json
-/scripts/probe_*
-/scripts/audit_*
-/scripts/smoke_*
 
 # Release builds, project data, local credentials and signing identities
 /dist/
+/release-source/
 /.release/
 YAAM-data/
 .YAAM/

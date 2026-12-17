@@ -1,0 +1,34 @@
+--- a/engine/native_mcp_routing.py
++++ b/engine/native_mcp_routing.py
+@@ -139,6 +139,9 @@
+ 
+ def rewrite_from_hook(scope, provider, event):
+     """Called only with the provider's hook envelope, never a tool's arguments."""
++    if provider == "antigravity":
++        from engine.antigravity_mcp import authorize_from_hook
++        return authorize_from_hook(scope, event)
+     from engine.file_access_hook import parse
+     config = scope.get(HOOK_FIELD)
+     call = parse(provider, event)
+@@ -401,6 +404,11 @@
+ 
+ @contextmanager
+ def routing_scope(scope, provider):
++    if provider == "antigravity":
++        from engine.antigravity_mcp import routing_scope as metadata_scope
++        with metadata_scope(scope) as router:
++            yield router
++        return
+     enabled = provider in REWRITE_PROVIDERS or provider == "qwen" and _QWEN_MODE.get()
+     if not scope or not scope.get("enforce_native_subagent_scope") or not enabled:
+         yield None
+@@ -416,6 +424,9 @@
+ 
+ def guard_server(server):
+     """Guard before SDK argument validation; keep authentication out of tool schemas."""
++    if os.environ.get("YAAM_NATIVE_MCP_METADATA_PROVIDER") == "antigravity":
++        from engine.antigravity_mcp import guard_server as metadata_guard
++        return metadata_guard(server)
+     url, token = os.environ.get(URL_ENV), os.environ.get(TOKEN_ENV)
+     if not url and not token:
+         return server  # Existing independent/legacy launches retain their contract.

@@ -1,0 +1,10 @@
+Apply the latest diff produced by Codex agent as a `git apply` to your local working tree
+
+Usage: codex apply [OPTIONS] <TASK_ID>
+
+Arguments:
+  <TASK_ID>
+
+Options:
+  -h, --help
+          Print help

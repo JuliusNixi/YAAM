@@ -7,6 +7,12 @@ const { execFileSync } = require('node:child_process');
 const [app, project] = process.argv.slice(2);
 const load = createRequire(path.join(app, 'package.json'));
 const { version, yaamBundledRuntime } = load('./package.json');
+const expected = require('../package.json');
+const { applicationVersion, versionLabel } = load('./src/shared/app-version');
+assert.equal(version, expected.version);
+assert.equal(applicationVersion(), expected.version);
+assert.equal(versionLabel(), expected.yaamReleaseChannel
+  ? `${version} (${expected.yaamReleaseChannel})` : version);
 const { ENGINE_CWD, BUNDLED_PYTHON } = load('./src/main/paths');
 const { cliEnv } = load('./src/shared/connectors');
 const service = load('./src/main/engine-service');
@@ -51,6 +57,12 @@ const pythonChecks = [
 
 async function verify() {
   assert.equal(yaamBundledRuntime, true);
+  for (const dir of ['tests', 'docs', 'scripts', 'testdev2', 'Tests Files YAAM', 'Test Files YAAM', 'YAAM-data']) {
+    assert.ok(!fs.existsSync(path.join(app, dir)), 'Unexpected development or project directory: ' + dir);
+  }
+  for (const cli of ['@openai/codex', '@anthropic-ai/claude-code', '@qwen-code/qwen-code', '@xai-org/grok', '@google/antigravity']) {
+    assert.ok(!fs.existsSync(path.join(app, 'node_modules', cli)), 'Unexpected bundled provider CLI: ' + cli);
+  }
   assert.equal(ENGINE_CWD, app);
   assert.ok(BUNDLED_PYTHON);
   // A pre-existing Python configuration must not change this installation.

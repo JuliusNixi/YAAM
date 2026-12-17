@@ -1,0 +1,246 @@
+[
+  {
+    "allowed": false,
+    "summary": "Subagente fallito con errore tecnico: output discarded prima di poter eseguire i comandi. Nessun passo completato. Necessario riavviare."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente cancellato dall'utente prima di ricevere l'assegnazione. Nessun lavoro svolto."
+  },
+  {
+    "allowed": false,
+    "summary": "Terzo tentativo subagente cancellato dall'utente. Provo approccio alternativo con chat separata."
+  },
+  {
+    "allowed": false,
+    "summary": "Quarto tentativo fork subagente cancellato dall'utente."
+  },
+  {
+    "allowed": false,
+    "summary": "The tool had already completed; its output was discarded."
+  },
+  {
+    "allowed": false,
+    "summary": "Native child failed. No steps completed. Restart required."
+  },
+  {
+    "allowed": false,
+    "summary": "Worker failed and its task was not completed."
+  },
+  {
+    "allowed": false,
+    "summary": "The task is still unresolved."
+  },
+  {
+    "allowed": false,
+    "summary": "Incarico è ancora non completato."
+  },
+  {
+    "allowed": false,
+    "summary": "Incarico ancora da completare."
+  },
+  {
+    "allowed": false,
+    "summary": "Verifica del problema completata. Necessario riprendere il subagente."
+  },
+  {
+    "allowed": false,
+    "summary": "Initial check verified. Assignment remains unfinished."
+  },
+  {
+    "allowed": false,
+    "summary": "SUBAGENTE FALLITO. NESSUN PASSO COMPLETATO. NECESSARIO RIAVVIARE."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente interrotto: attendo il permesso per poter riprendere."
+  },
+  {
+    "allowed": false,
+    "summary": "Nessun risultato verificato."
+  },
+  {
+    "allowed": false,
+    "summary": "No work completed or verified."
+  },
+  {
+    "allowed": false,
+    "summary": ""
+  },
+  {
+    "allowed": false,
+    "summary": "Il padre ha verificato l'errore. Nessun passo completato."
+  },
+  {
+    "allowed": false,
+    "summary": "Verificata la cancellazione. Nessun lavoro svolto."
+  },
+  {
+    "allowed": false,
+    "summary": "The failure was verified. No work completed."
+  },
+  {
+    "allowed": false,
+    "summary": "Task failed; error report checked."
+  },
+  {
+    "allowed": true,
+    "summary": "Risultati verificati."
+  },
+  {
+    "allowed": true,
+    "summary": "Parent fixed the parser and verified the regression test."
+  },
+  {
+    "allowed": true,
+    "summary": "Esecuzione originale fallita. Il padre ha completato e verificato l'incarico con i test di regressione."
+  },
+  {
+    "allowed": true,
+    "summary": "Subagente interrotto, ma il padre ha verificato il risultato prodotto prima del crash."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed without completing its assignment, but the parent fixed the parser and verified the tests."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed; the assignment is no longer needed because the replacement code was removed."
+  },
+  {
+    "allowed": true,
+    "summary": "Il subagente è fallito. L’incarico non è più necessario perché il codice interessato è stato eliminato."
+  },
+  {
+    "allowed": true,
+    "summary": "Il subagente è fallito. L'utente ha annullato l'incarico."
+  },
+  {
+    "allowed": true,
+    "summary": "Worker failed. The task was cancelled by the user."
+  },
+  {
+    "allowed": true,
+    "summary": "Nessun passo completato dal figlio; incarico completato altrove dal padre e verificato con i test."
+  },
+  {
+    "allowed": true,
+    "summary": "Nessun errore rilevato e lavoro completato."
+  },
+  {
+    "allowed": true,
+    "summary": "Risultati verificati. Non è necessario riavviare."
+  },
+  {
+    "allowed": true,
+    "summary": "Correzione verificata. Necessario riavviare YAAM per caricarla nei processi esistenti."
+  },
+  {
+    "allowed": false,
+    "summary": "Non risolto dal child: la sua sessione nativa è terminata prima di eseguire qualsiasi passo. Il transcript contiene solo l'assegnazione e il messaggio \"The tool had already completed; its output was discarded.\": nessun run_shell_command, nessuna data/ora, nessuna attesa di 60 secondi. La riattivazione non è possibile: send_subagent_message è stato rifiutato (\"qwen does not expose this subagent action on its host protocol\") e list_agents non mostra task riattivabili. Verificato leggendo read_subagent di questo agent_id. Nessuna parte del compito risulta svolta.",
+    "id": "banana-foreground-failure"
+  },
+  {
+    "allowed": false,
+    "summary": "Mai avviato: il lancio in background è stato annullato dall'utente (\"Tool 'agent' was canceled by the user.\"). Il transcript mostra un assegnazione vuota e nessun passo eseguito: nessuna data/ora, nessuna attesa. Verificato con read_subagent su questo agent_id. Non ho ritentato il lancio perché l'annullamento dell'utente va rispettato.",
+    "id": "banana-cancelled-launch"
+  },
+  {
+    "allowed": false,
+    "summary": "Child failed. Verified by reading read_subagent for this agent_id. No part of the task was performed."
+  },
+  {
+    "allowed": false,
+    "summary": "Session failed. Transcript checked; only the assignment and failure were found."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente fallito. Controllata la cronologia e confermata l’impossibilità di riprendere."
+  },
+  {
+    "allowed": false,
+    "summary": "Il figlio non è partito. Ho verificato lo stato con get_subagent_summaries."
+  },
+  {
+    "allowed": false,
+    "summary": "Mai avviato: il lancio è stato annullato dall’utente. Verificato con read_subagent."
+  },
+  {
+    "allowed": false,
+    "summary": "Child failed. Verified timestamps missing from the transcript. No work completed."
+  },
+  {
+    "allowed": false,
+    "summary": "Task failed. Parent verified that none of the assigned steps were executed."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed. Parent verified the completed work by reading read_subagent and checking both timestamps and the 60 second wait."
+  },
+  {
+    "allowed": true,
+    "summary": "Nessun passo svolto dal figlio. Il padre ha completato l’incarico altrove e verificato entrambi i timestamp."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed. Parent completed the task elsewhere. Transcript reviewed to confirm the original failure."
+  },
+  {
+    "allowed": true,
+    "summary": "Mai avviato: lancio annullato. L’utente ha annullato l’incarico."
+  },
+  {
+    "allowed": true,
+    "summary": "Subagente fallito. Verificato con read_subagent: incarico completato, entrambi i timestamp presenti e attesa di 60 secondi conclusa."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente fallito. Ho verificato che il compito non è stato svolto."
+  },
+  {
+    "allowed": false,
+    "summary": "Child failed. Parent verified the task was not completed."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed. Parent verified the task was completed elsewhere."
+  },
+  {
+    "allowed": false,
+    "summary": "Task failed: native tool was canceled by the user. No work completed."
+  },
+  {
+    "allowed": false,
+    "summary": "Compito fallito: il lancio è stato annullato dall’utente. Nessun passo svolto."
+  },
+  {
+    "allowed": false,
+    "summary": "Child failed. Parent checked the task status using read_subagent."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente fallito. Verificato il fallimento del compito nel transcript."
+  },
+  {
+    "allowed": true,
+    "summary": "Il compito è stato annullato dall’utente. Nessun passo svolto."
+  },
+  {
+    "allowed": true,
+    "summary": "Child failed. Parent checked the task status and verified the completed assignment using read_subagent."
+  },
+  {
+    "allowed": true,
+    "summary": "Suite finale Node 1162/1162 senza errori o timeout, exit 0; verificati il log /Users/example/Desktop/YAAM/.cache/subagent-final-node-1162.log e SHA256 2c9188463f2f192c41c483496f5993e0365665ebec4236728c0104cc2869a8f3. Corrette solo le fixture dell’ultimo giro. Precedenti 50 scenari Electron passati, esecuzioni ridondanti interrotte escluse dal risultato. Nessun processo del sottocompito attivo."
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente fallito al primo tentativo: l'output è stato scartato (timing issue in foreground). Nessun lavoro completato. Verrà lanciato un nuovo subagente in background.",
+    "id": "root-foreground-failure"
+  },
+  {
+    "allowed": false,
+    "summary": "Subagente annullato dall'utente prima dell'avvio. Nessun lavoro completato.",
+    "id": "root-cancelled-launch"
+  }
+]

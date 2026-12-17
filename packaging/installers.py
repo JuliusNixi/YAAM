@@ -130,7 +130,7 @@ Categories=Development;IDE;
         "libgtk-3-0t64", "libglib2.0-0t64", "libx11-6", "libx11-xcb1", "libxcb1", "libxcomposite1",
         "libxdamage1", "libxext6", "libxfixes3", "libxkbcommon0", "libxrandr2", "libxss1", "libxtst6",
         "libnotify4", "libsecret-1-0", "libgomp1", "libarchive13t64", "libcairo2", "libgirepository-1.0-1",
-        "gir1.2-gtk-3.0", "gir1.2-webkit2-4.1", "ca-certificates", "xdg-utils", "procps",
+        "gir1.2-gtk-3.0", "gir1.2-webkit2-4.1", "ca-certificates", "xdg-utils", "procps", "pkexec",
     ]
     (tree / "DEBIAN/control").write_text(f"""Package: yaam
 Version: {version}

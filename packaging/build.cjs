@@ -51,7 +51,8 @@ function installApplication() {
   copyFiles(appFiles(), app);
   copyFiles(['package.json', 'package-lock.json'], app);
   npm(['ci', '--ignore-scripts', '--omit=dev', '--include=optional', '--no-fund', '--no-audit', '--bin-links=false'], app);
-  const fields = ['name', 'productName', 'desktopName', 'version', 'description', 'author', 'license', 'main', 'repository'];
+  const fields = ['name', 'productName', 'desktopName', 'version', 'yaamReleaseChannel',
+    'description', 'author', 'license', 'main', 'repository'];
   const runtime = Object.fromEntries(fields.map(key => [key, manifest[key]]));
   runtime.yaamBundledRuntime = true;
   fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify(runtime, null, 2) + '\n');

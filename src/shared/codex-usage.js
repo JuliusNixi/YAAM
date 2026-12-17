@@ -1,5 +1,6 @@
 const { spawn, execFile } = require("node:child_process");
 const path = require("node:path");
+const { applicationVersion } = require("./app-version");
 
 const FIVE_HOUR_MINUTES = 5 * 60;
 const WEEK_MINUTES = 7 * 24 * 60;
@@ -252,7 +253,7 @@ async function readCodexUsage(binary, { env = process.env, cwd, timeoutMs = 1500
         }
       });
       send({ id: 1, method: "initialize", params: {
-        clientInfo: { name: "YAAM", title: "YAAM", version: "0.0.1" },
+        clientInfo: { name: "YAAM", title: "YAAM", version: applicationVersion() },
       } });
     });
     const plan = parseCodexPlan(result.quotaResult, result.accountResult);

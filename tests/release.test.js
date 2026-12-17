@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { root, manifest, safeFile, sourceFiles, appFiles } = require('../packaging/files.cjs');
+const { root, manifest, safeFile, sourceFiles, repositoryFiles, appFiles } = require('../packaging/files.cjs');
 const { names } = require('../packaging/checksums.cjs');
 const { windowsAppId } = require('../src/main/desktop-identity');
 
@@ -48,13 +48,38 @@ test('only explicit release inputs are selected, with no machine-specific files'
   }
   assert.equal(manifest.license, 'AGPL-3.0-only');
   assert.equal(require('../package-lock.json').version, manifest.version);
+  assert.equal(require('../package-lock.json').packages[''].version, manifest.version);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  const { applicationVersion, versionLabel } = require('../src/shared/app-version');
+  assert.equal(applicationVersion(), manifest.version);
+  assert.equal(versionLabel(), manifest.yaamReleaseChannel
+    ? `${manifest.version} (${manifest.yaamReleaseChannel})` : manifest.version);
   assert.ok(!manifest.yaamBundledRuntime);
+});
+
+test('development sources belong in Git, with local reports outside both manifests', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yaam-sources-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const release = sourceFiles();
+  const development = ['tests/example.test.js', 'scripts/probe_example.py', 'docs/testing.md',
+    'tests/fixtures/example.json', 'tests/helpers/example.js'];
+  const ignored = ['docs/evidence/session.json', 'docs/run-smoke.json', 'tests/.secrets.js',
+    'scripts/private.tmp.py', 'testdev2/private.py', 'Tests Files YAAM/chat.json'];
+  for (const filename of [...release, ...development, ...ignored]) {
+    const file = path.join(dir, filename);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '');
+  }
+  assert.deepEqual(sourceFiles(dir), release);
+  assert.deepEqual(repositoryFiles(dir), [...release, ...development].sort());
 });
 
 test('the README links the five versioned downloads and its illustration', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   const prefix = 'https://github.com/JuliusNixi/YAAM/releases/download/v' + manifest.version + '/';
   for (const name of names) assert.ok(readme.includes('](' + prefix + name + ')'), name);
+  assert.ok(readme.includes('](' + prefix + 'SHA256SUMS)'));
+  assert.ok(readme.includes('YAAM ' + require('../src/shared/app-version').versionLabel()));
   assert.ok(readme.includes('](docs/yaam-chat.png)'));
 });
 

@@ -2,6 +2,12 @@
 *.png binary
 *.icns binary
 *.ico binary
+*.heic binary
+*.mov binary
+*.wav binary
+# Preserve context lines in patches and verbatim CLI help in test fixtures.
+docs/*.patch whitespace=-blank-at-eol
+tests/fixtures/slash/*.txt whitespace=-blank-at-eol
 *.ttf binary
 *.woff binary
 *.woff2 binary

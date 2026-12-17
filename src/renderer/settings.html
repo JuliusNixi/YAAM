@@ -330,7 +330,20 @@
             class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
           >
             <p class="font-medium" data-i18n="Version"></p>
-            <p class="text-sm text-base-content/60">v. 0.0.1 (alpha)</p>
+            <p id="app-version" class="text-sm text-base-content/60"></p>
+          </div>
+          <div class="max-w-xl border-b border-base-300 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <div class="min-w-0 flex-1 basis-60">
+                <p id="updates-label" class="font-medium" data-i18n="Software updates"></p>
+                <p id="update-status" class="text-sm text-base-content/60" role="status" aria-live="polite" aria-atomic="true"></p>
+              </div>
+              <button type="button" id="check-updates" class="hover-relief font-medium disabled:opacity-50"
+                aria-describedby="update-status" data-i18n="Check for updates"></button>
+              <button type="button" id="cancel-update" class="hover-relief hidden font-medium" data-i18n="Cancel"></button>
+            </div>
+            <progress id="update-progress" class="progress progress-primary mt-3 hidden w-full"
+              aria-labelledby="updates-label" max="100"></progress>
           </div>
           <div
             class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
@@ -342,6 +355,23 @@
               class="hover-relief font-medium"
               data-i18n="Show credits"
             ></button>
+          </div>
+          <div class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4">
+            <div class="min-w-0">
+              <label for="startup-stats-enabled" class="cursor-pointer font-medium" data-i18n="Share startup statistics"></label>
+              <p id="startup-stats-description" class="text-sm text-base-content/70"
+                data-i18n="Help improve YAAM by sharing only technical statistics at startup. No personal details, chats, files or device IDs are included."></p>
+              <p id="startup-stats-feedback" role="status" class="mt-1 hidden text-sm"></p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" id="startup-stats-info" class="hover-relief grid size-8 place-items-center rounded-full"
+                aria-controls="startup-stats-dialog" aria-haspopup="dialog" title="" data-i18n-aria="View startup data">
+                <!-- Icons8 iOS Information, bundled with YAAM -->
+                <span class="settings-info-icon" aria-hidden="true"></span>
+              </button>
+              <input id="startup-stats-enabled" type="checkbox" class="toggle" role="switch" disabled
+                aria-describedby="startup-stats-description startup-stats-feedback" />
+            </div>
           </div>
           <div
             class="flex max-w-xl items-center justify-between gap-6 border-b border-base-300 py-4"
@@ -355,6 +385,37 @@
         </section>
       </main>
     </div>
+
+    <dialog id="startup-stats-dialog" class="modal" aria-labelledby="startup-stats-title" aria-describedby="startup-stats-scope">
+      <div class="modal-box">
+        <h2 class="text-lg font-semibold" id="startup-stats-title" data-i18n="Startup data"></h2>
+        <p id="startup-stats-scope" class="mt-2 text-sm text-base-content/80"
+          data-i18n="When enabled, YAAM sends only these three values to stats.yaam.dev over HTTPS once per launch. Times are in Unix seconds."></p>
+        <dl class="my-4 divide-y divide-base-300 rounded-xl bg-base-200 px-4 text-sm">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+            <dt data-i18n="YAAM started"></dt>
+            <dd id="startup-stats-started" class="font-mono tabular-nums">—</dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+            <dt data-i18n="~/.YAAM folder created"></dt>
+            <dd id="startup-stats-created" class="font-mono tabular-nums">—</dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+            <dt data-i18n="Operating system"></dt>
+            <dd id="startup-stats-os" class="font-mono">—</dd>
+          </div>
+        </dl>
+        <p class="text-sm text-base-content/75"
+          data-i18n="The folder creation time approximates the installation date and can link launches of the same installation. The server sees your IP address during the connection but does not log it."></p>
+        <form method="dialog" class="modal-action flex-wrap items-center justify-between gap-3">
+          <p id="startup-stats-result" role="status" class="min-w-0 flex-1 text-sm font-medium"></p>
+          <button type="submit" class="hover-relief font-medium" data-i18n="Close" autofocus></button>
+        </form>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n-aria="Close" tabindex="-1"></button>
+      </form>
+    </dialog>
 
     <script src="../shared/provider-catalog.js"></script>
     <script src="../shared/i18n-message.js"></script>

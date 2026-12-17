@@ -2492,6 +2492,23 @@
       </form>
     </dialog>
 
+    <dialog id="chat-terminal-rename-dialog" class="modal" aria-labelledby="chat-terminal-rename-title">
+      <form id="chat-terminal-rename-form" class="modal-box chat-rename-box" novalidate>
+        <h3 id="chat-terminal-rename-title" class="text-lg font-semibold" data-i18n="Rename terminal"></h3>
+        <label class="mt-4 block text-sm font-medium" for="chat-terminal-name" data-i18n="Name"></label>
+        <input id="chat-terminal-name" type="text" required class="input input-bordered mt-2 w-full"
+          autocomplete="off" spellcheck="false" aria-describedby="chat-terminal-rename-error" />
+        <p id="chat-terminal-rename-error" class="chat-rename-error" role="alert" hidden></p>
+        <div class="modal-action gap-6">
+          <button type="button" id="chat-terminal-rename-cancel" class="hover-relief font-medium" data-i18n="Cancel"></button>
+          <button type="submit" class="hover-relief font-medium" data-i18n="Save"></button>
+        </div>
+      </form>
+      <form method="dialog" class="modal-backdrop">
+        <button data-i18n="Close"></button>
+      </form>
+    </dialog>
+
     <dialog id="chat-folder-dialog" class="modal" aria-labelledby="chat-folder-dialog-title">
       <form id="chat-folder-form" class="modal-box chat-rename-box" novalidate>
         <h3 id="chat-folder-dialog-title" class="text-lg font-semibold"></h3>

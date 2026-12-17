@@ -1,0 +1,12 @@
+Print persisted token and cost usage for a session
+
+Usage: grok usage [OPTIONS] <SESSION_ID> [TURN]
+
+Arguments:
+  <SESSION_ID>  Session ID
+  [TURN]        Turn number. Omit for session totals and every recorded turn
+
+Options:
+      --debug                 Enable debug logging
+      --debug-file <FILE>     Write debug logs to FILE
+  -h, --help                  Print help

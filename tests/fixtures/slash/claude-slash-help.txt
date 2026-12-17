@@ -1,0 +1,23 @@
+/add-dir <path>                 Add additional working directories
+/agents                         Manage custom AI subagents
+/bug                            Report bugs
+/clear                          Clear conversation history
+/compact [instructions]         Compact conversation with optional focus instructions
+/config                         Open the Settings interface
+/context                        Visualize current context usage
+/cost                           Show token usage statistics
+/doctor                         Run diagnostics
+/exit                           Exit the REPL
+/export [filename]              Export the current conversation
+/help                           Get usage help
+/init                           Initialize project with CLAUDE.md guide
+/login                          Switch Anthropic accounts
+/logout                         Sign out from your Anthropic account
+/mcp                            Manage MCP server connections
+/memory                         Edit CLAUDE.md memory files
+/model                          Select or change the AI model
+/permissions                    View or update permissions
+/plan                           Enter plan mode
+/review                         Request code review
+/status                         Show account and system statuses
+/usage                          Show plan usage limits

@@ -1,0 +1,11 @@
+/login                          Sign in to Grok
+/logout                         Sign out and clear cached credentials
+/mcp                            Manage MCP server configurations
+/models                         List available models
+/doctor                         Check terminal and environment support
+/usage                          Print persisted token and cost usage
+/sessions                       List, search, or restore sessions
+/memory                         Manage cross-session memory
+/export                         Export a session transcript as Markdown
+/update                         Check for updates
+/help                           Print help

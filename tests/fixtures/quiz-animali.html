@@ -1,0 +1,137 @@
+<div id="quiz-animali" lang="it" aria-label="Quiz interattivo sugli animali">
+  <style>
+    #quiz-animali { color: var(--foreground); }
+    #quiz-animali .quiz-stack { display: flex; flex-direction: column; gap: 16px; }
+    #quiz-animali .quiz-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    #quiz-animali fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    #quiz-animali legend { padding: 0; margin-bottom: 16px; font-weight: 500; }
+    #quiz-animali .quiz-answers { display: flex; flex-direction: column; gap: 8px; }
+    #quiz-animali [hidden] { display: none !important; }
+  </style>
+  <div class="quiz-stack">
+    <div class="quiz-header">
+      <span>🐾 Quiz sugli animali</span>
+      <span class="tabular-nums" data-score>Punteggio: 0 / 5</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Domande completate" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+      <div class="progress-bar" style="width: 0%"></div>
+    </div>
+    <div data-game class="quiz-stack">
+      <div class="text-small text-muted tabular-nums" data-position>Domanda 1 di 5</div>
+      <form data-form class="quiz-stack">
+        <fieldset>
+          <legend data-question>A quale gruppo appartiene il delfino?</legend>
+          <div class="quiz-answers" data-answers></div>
+        </fieldset>
+        <div data-feedback role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="viz-row">
+          <button type="submit" class="btn btn-primary" data-action disabled>Conferma risposta</button>
+        </div>
+      </form>
+    </div>
+    <div data-result class="quiz-stack" hidden>
+      <div role="status" aria-live="polite" aria-atomic="true" data-summary></div>
+      <div class="viz-row">
+        <button type="button" class="btn btn-primary" data-restart>Riprova</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('quiz-animali');
+      const get = selector => root.querySelector(selector);
+      const bank = [
+        { question: 'A quale gruppo appartiene il delfino?', correct: 'Mammiferi', options: ['Mammiferi', 'Pesci', 'Rettili', 'Anfibi'] },
+        { question: 'Quante braccia ha un polpo?', correct: 'Otto', options: ['Otto', 'Quattro', 'Sei', 'Dieci'] },
+        { question: 'Quale di questi uccelli non può volare?', correct: 'Pinguino', options: ['Pinguino', 'Aquila', 'Rondine', 'Gabbiano'] },
+        { question: 'Quale di questi animali nasce da un bruco?', correct: 'Farfalla', options: ['Farfalla', 'Libellula', 'Mosca', 'Zanzara'] },
+        { question: 'Quale animale è famoso per il suo lunghissimo collo?', correct: 'Giraffa', options: ['Giraffa', 'Zebra', 'Rinoceronte', 'Ippopotamo'] }
+      ];
+      let questions = [], index = 0, points = 0, selected = null, confirmed = false;
+      const shuffle = items => {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      };
+      function updateProgress(completed) {
+        get('[data-score]').textContent = `Punteggio: ${points} / ${questions.length}`;
+        get('[role="progressbar"]').setAttribute('aria-valuenow', String(completed));
+        get('.progress-bar').style.width = `${completed / questions.length * 100}%`;
+      }
+      function showQuestion(focusAnswer = false) {
+        selected = null;
+        confirmed = false;
+        const question = questions[index];
+        get('[data-position]').textContent = `Domanda ${index + 1} di ${questions.length}`;
+        get('[data-question]').textContent = question.question;
+        get('[data-feedback]').textContent = '';
+        get('[data-feedback]').hidden = true;
+        get('[data-action]').textContent = 'Conferma risposta';
+        get('[data-action]').disabled = true;
+        const answers = get('[data-answers]');
+        answers.replaceChildren();
+        shuffle(question.options).forEach((option, optionIndex) => {
+          const label = document.createElement('label');
+          label.className = 'form-check';
+          const input = document.createElement('input');
+          input.className = 'form-check-input';
+          input.type = 'radio';
+          input.name = 'quiz-animal-answer';
+          input.value = option;
+          input.id = `quiz-animali-${index}-${optionIndex}`;
+          const text = document.createElement('span');
+          text.className = 'form-check-label';
+          text.textContent = option;
+          input.addEventListener('change', () => {
+            if (confirmed) return;
+            selected = option;
+            get('[data-action]').disabled = false;
+          });
+          label.append(input, text);
+          answers.append(label);
+        });
+        if (focusAnswer) answers.querySelector('input').focus();
+      }
+      function start(focusAnswer = false) {
+        questions = shuffle(bank);
+        index = 0;
+        points = 0;
+        get('[data-summary]').textContent = '';
+        get('[data-result]').hidden = true;
+        get('[data-game]').hidden = false;
+        updateProgress(0);
+        showQuestion(focusAnswer);
+      }
+      get('[data-form]').addEventListener('submit', event => {
+        event.preventDefault();
+        if (!confirmed) {
+          if (selected === null) return;
+          confirmed = true;
+          const correct = selected === questions[index].correct;
+          if (correct) points++;
+          root.querySelectorAll('input[type="radio"]').forEach(input => { input.disabled = true; });
+          const feedback = get('[data-feedback]');
+          feedback.hidden = false;
+          feedback.textContent = correct ? '✓ Risposta corretta!' : `✕ Risposta errata. Risposta corretta: ${questions[index].correct}.`;
+          updateProgress(index + 1);
+          get('[data-action]').textContent = index === questions.length - 1 ? 'Vedi il risultato' : 'Prossima domanda';
+          return;
+        }
+        index++;
+        if (index < questions.length) {
+          showQuestion(true);
+          return;
+        }
+        get('[data-game]').hidden = true;
+        get('[data-result]').hidden = false;
+        get('[data-summary]').textContent = `Quiz completato! ${points} risposte corrette su ${questions.length}${points === questions.length ? '. Perfetto! 🎉' : '.'}`;
+        get('[data-restart]').focus();
+      });
+      get('[data-restart]').addEventListener('click', () => start(true));
+      start();
+    })();
+  </script>
+</div>

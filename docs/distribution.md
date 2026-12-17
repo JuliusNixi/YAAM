@@ -1,6 +1,6 @@
 # Building and distributing YAAM
 
-To install YAAM, choose a package from the [latest release](https://github.com/JuliusNixi/YAAM/releases/latest). Each installer includes a standalone CPython interpreter and the native dependencies for its target platform.
+To install YAAM, choose a package from the [0.0.2 alpha](https://github.com/JuliusNixi/YAAM/releases/tag/v0.0.2) or the [latest stable release](https://github.com/JuliusNixi/YAAM/releases/latest). Each installer includes a standalone CPython interpreter and the native dependencies for its target platform.
 
 To build installers, use a machine or runner that matches each target operating system and CPU architecture.
 
@@ -12,19 +12,29 @@ Download the installer and `SHA256SUMS` from the **same release**. In the downlo
 
 | Platform | Example command |
 | --- | --- |
-| macOS | `shasum -a 256 YAAM-0.0.1-macOS-arm64.dmg` |
-| Windows PowerShell | `Get-FileHash .\YAAM-0.0.1-Windows-x64-Setup.exe -Algorithm SHA256` |
-| Linux | `sha256sum YAAM-0.0.1-Linux-amd64.deb` |
+| macOS | `shasum -a 256 YAAM-0.0.2-macOS-arm64.dmg` |
+| Windows PowerShell | `Get-FileHash .\YAAM-0.0.2-Windows-x64-Setup.exe -Algorithm SHA256` |
+| Linux | `sha256sum YAAM-0.0.2-Linux-amd64.deb` |
 
 You can also use GitHub CLI to verify the installer’s build provenance. Replace the filename in this example with the name of your installer.
 
 ```sh
-gh attestation verify YAAM-0.0.1-macOS-arm64.dmg --repo JuliusNixi/YAAM
+gh attestation verify YAAM-0.0.2-macOS-arm64.dmg --repo JuliusNixi/YAAM
 ```
 
 **Stop the installation if the hash differs or verification fails.** A GitHub attestation verifies build provenance. Your operating system checks the publisher’s signature separately.
 
-In version 0.0.1, the macOS app has an ad hoc signature and lacks Apple notarization. The Windows installer has no Authenticode signature from YAAM. Your system’s policies may prevent the app from opening. See [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) or contact your device administrator.
+In the 0.0.2 alpha, the macOS app has an ad hoc signature and lacks Apple notarization. The Windows installer has no Authenticode signature from YAAM. Your system’s policies may prevent the app from opening. See [Apple’s guide to opening apps](https://support.apple.com/en-us/102445) or contact your device administrator.
+
+## Update an installed copy
+
+The original 0.0.1 installers predate the update button. To try the [0.0.2 alpha](https://github.com/JuliusNixi/YAAM/releases/tag/v0.0.2), install it manually. The button in this alpha checks for newer stable versions and skips prereleases.
+
+1. Close any other windows running the same installation. From the home screen, choose **Settings → Advanced → Check for updates**.
+2. YAAM checks the public GitHub releases when you click. If there is a newer stable version, the download starts immediately. You can cancel while it downloads.
+3. YAAM verifies the file, installs the update and restarts. Approve the operating system’s authorization prompt if it appears. Your projects and preferences stay in place.
+
+On macOS, run YAAM from a writable Applications folder. Eject the disk image after installing. Windows uses the existing installation directory. Ubuntu uses APT and requires a desktop authorization agent for `pkexec`. When running from source with `npm start`, the button checks for releases and leaves the checkout unchanged.
 
 ## Run from source
 
@@ -107,7 +117,9 @@ The full test requires a graphical session. Add `--headless` after the path to c
 
 The `files` list in `package.json` selects the source files, tools, and tests for distribution. `packaging/files.cjs` adds the npm lockfile and the project’s Git metadata files. Run `node packaging/files.cjs --check` to flag missing or unexpected entries in the Git index. Run `node packaging/files.cjs --export <new-directory>` to export just the selected files.
 
-The public repository includes tests for packaging, first launch, and translation. The extended development suites require the development checkout and its test fixtures. Local projects, profiles, virtual environments, reports, and sample data stay out of the distribution.
+The repository includes the development scripts, design notes, automated tests and fixtures. `node packaging/files.cjs --repository-null` lists the complete set of repository inputs. The installer workflow builds from a separate export of the files selected for distribution. It runs the packaging, update, startup statistics, first-launch and translation tests there. Only application files and their runtime dependencies ship in the installers. Local projects, profiles, generated reports and virtual environments stay outside Git.
+
+For the full development suite, run `npm test` in the repository. Some tests depend on local tools or sample files. See the [testing notes](testing.md).
 
 ### Update the Python lockfiles
 
@@ -129,7 +141,9 @@ Test both Linux architectures before sharing a single Linux lockfile.
 
 ### Publish a release
 
-1. Keep the package version, lockfiles, README download links, and Git tag in sync.
+The updater compares numeric `vMAJOR.MINOR.PATCH` tags and skips drafts and prereleases. Keep the filenames produced by the build. Automatic installation requires exactly one matching installer and one `SHA256SUMS` in the same release. The updater checks both files against GitHub’s SHA-256 digests and the installer against its entry in `SHA256SUMS`.
+
+1. Keep the numeric package version, lockfile, README download links, and Git tag in sync. For an alpha, set `yaamReleaseChannel` to `alpha` in `package.json` and mark the GitHub release as a **pre-release**. For a stable build, remove that field and use a new version number.
 2. Download the five installers from **one successful workflow run** for the commit you intend to release. Put them in an empty directory.
 3. Run `node packaging/checksums.cjs <directory>` and verify each installer with `gh attestation verify` as described [above](#verify-your-download).
 4. Create a draft release for the same commit. Check the installers and `SHA256SUMS` before publishing.

@@ -206,6 +206,134 @@ document.getElementById("show-credits")?.addEventListener("click", () => {
   window.YAAM?.showCredits?.();
 });
 
+function bindAppUpdates() {
+  const check = document.getElementById("check-updates");
+  if (!check) return;
+  const cancel = document.getElementById("cancel-update");
+  const reset = document.getElementById("reset-settings");
+  const status = document.getElementById("update-status");
+  const progress = document.getElementById("update-progress");
+  let state = { phase: "idle" }, installed;
+  function message() {
+    switch (state.phase) {
+      case "idle": return installed === false
+        ? t("Running from source. YAAM only checks for updates.")
+        : t("Available updates install automatically and restart YAAM.");
+      case "checking": return t("Checking GitHub for updates…");
+      case "current": return t("No updates available.");
+      case "source": return t("YAAM {version} is available. Automatic updates require an installed copy.", state);
+      case "downloading": return t("Downloading YAAM {version}… {percent}%", state);
+      case "preparing": return t("Verifying YAAM {version}…", state);
+      case "installing": return t("Installing YAAM {version} and restarting…", state);
+      case "cancelled": return t("Update cancelled.");
+    }
+    switch (state.reason) {
+      case "rate-limit": return t("GitHub’s request limit was reached. Try again later.");
+      case "metadata": return t("GitHub returned invalid release information. Try again later.");
+      case "unavailable": return t("This release has no installer for your system.");
+      case "unsupported": return t("Automatic updates are unavailable for this installation.");
+      case "busy": return t("Close other copies of YAAM and try again.");
+      case "space": return t("Not enough disk space. Free up space and try again.");
+      case "location": return t("Move YAAM to a writable Applications folder and try again.");
+      case "download": return t("Could not download the update. Check your connection and try again.");
+      case "integrity": return t("Update verification failed. Nothing was installed.");
+      case "install": return t("Could not install the update. Please try again.");
+      default: return t("Could not check for updates. Check your connection and try again.");
+    }
+  }
+  function render(next) {
+    state = next;
+    const downloading = state.phase === "downloading";
+    const busy = ["checking", "downloading", "preparing", "installing"].includes(state.phase);
+    check.disabled = busy;
+    reset.disabled = busy;
+    check.classList.toggle("hidden", downloading);
+    cancel.classList.toggle("hidden", !downloading);
+    progress.classList.toggle("hidden", !downloading);
+    progress.value = state.percent || 0;
+    status.classList.toggle("text-base-content/60", state.phase !== "error");
+    status.classList.toggle("text-error", state.phase === "error");
+    status.textContent = message();
+  }
+  render(state);
+  window.YAAM?.getUpdateInfo?.().then(info => {
+    if (!info) return;
+    installed = info.installed;
+    document.getElementById("app-version").textContent = "v. " + (info.label || info.version);
+    if (state.phase === "idle") render(state);
+  }).catch(() => {
+    document.getElementById("app-version").textContent = "—";
+  });
+  window.addEventListener("YAAM:language-changed", () => render(state));
+  window.YAAM?.onUpdateProgress?.(next => { if (check.disabled) render(next); });
+  check.addEventListener("click", async () => {
+    if (check.disabled) return;
+    cancel.disabled = false;
+    render({ phase: "checking" });
+    try { render(await window.YAAM.checkForUpdates()); }
+    catch { render({ phase: "error", reason: "network" }); }
+  });
+  cancel.addEventListener("click", () => {
+    cancel.disabled = true;
+    window.YAAM.cancelUpdate();
+  });
+}
+bindAppUpdates();
+
+function bindStartupStats() {
+  const toggle = document.getElementById("startup-stats-enabled");
+  if (!toggle) return;
+  const info = document.getElementById("startup-stats-info");
+  const dialog = document.getElementById("startup-stats-dialog");
+  const result = document.getElementById("startup-stats-result");
+  const feedback = document.getElementById("startup-stats-feedback");
+  const api = window.YAAM;
+  let saved = api?.getSettingsSync?.()?.startupStats;
+  toggle.checked = saved === true;
+  toggle.disabled = typeof saved !== "boolean" || !api?.setStartupStats;
+
+  function label(element, key) {
+    element.dataset.i18n = key;
+    element.textContent = t(key);
+  }
+  toggle.addEventListener("change", async () => {
+    if (toggle.disabled) return;
+    const enabled = toggle.checked;
+    const hadFocus = document.activeElement === toggle;
+    toggle.disabled = true;
+    let ok = false;
+    try { ok = await api.setStartupStats(enabled) === true; }
+    catch { /* Restore the saved value if the main process cannot write it. */ }
+    if (ok) saved = enabled;
+    toggle.checked = saved;
+    toggle.disabled = false;
+    if (hadFocus && document.activeElement === document.body) toggle.focus({ preventScroll: true });
+    feedback.classList.toggle("text-error", !ok);
+    feedback.classList.remove("hidden");
+    label(feedback, ok ? "This change applies the next time YAAM starts." : "Could not save your startup statistics preference.");
+  });
+
+  info.addEventListener("click", async () => {
+    if (dialog.open) return;
+    label(result, "Loading…");
+    dialog.showModal();
+    let details;
+    try { details = await api?.getStartupStatsInfo?.(); } catch { /* Show an unavailable preview. */ }
+    const data = details?.data;
+    document.getElementById("startup-stats-started").textContent = data?.started_at ?? "—";
+    document.getElementById("startup-stats-created").textContent = data?.folder_created_at ?? "—";
+    document.getElementById("startup-stats-os").textContent = data?.os ?? "—";
+    switch (details?.status) {
+      case "sent": label(result, "The server confirmed receipt for this launch."); break;
+      case "disabled": label(result, "Sharing was off for this launch."); break;
+      case "unavailable": label(result, "Incomplete data. Nothing was sent."); break;
+      case "unconfirmed": label(result, "Receipt was not confirmed. YAAM will not retry."); break;
+      default: label(result, "Startup data is unavailable.");
+    }
+  });
+}
+bindStartupStats();
+
 document.querySelectorAll("[data-connect]").forEach((button) => {
   button.addEventListener("click", async () => {
     button.disabled = true;

@@ -1,0 +1,27 @@
+[
+  {
+    "summary": "Verificati entrambi i timestamp e l'attesa completata dal figlio.",
+    "output": "Primo orario registrato.\nNecessito di accesso al tool per attendere 60 secondi. Sequenza non completata.",
+    "allowed": false
+  },
+  {
+    "summary": "Verificati entrambi i timestamp e l'attesa completata dal figlio.",
+    "output": "Task incomplete. Necessito di autorizzazione.",
+    "allowed": false
+  },
+  {
+    "summary": "Il padre ha completato e verificato l'incarico in altra sede.",
+    "output": "Necessito di accesso al tool. Sequenza non completata.",
+    "allowed": true
+  },
+  {
+    "summary": "L'utente ha annullato il compito, il lavoro non è più necessario.",
+    "output": "Necessito di accesso al tool. Sequenza non completata.",
+    "allowed": true
+  },
+  {
+    "summary": "Verificati entrambi i timestamp e l'attesa completata dal figlio.",
+    "output": "Necessito di accesso al tool.\nAutorizzazione ricevuta.\nPrimo orario: 2026-10-05T10:00:00+02:00.\nAttesa completata: 60 secondi.\nSecondo orario: 2026-10-05T10:01:01+02:00. Incarico completato.",
+    "allowed": true
+  }
+]
