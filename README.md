@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/JuliusNixi/YAAM/releases/latest"><strong>Download YAAM</strong></a>
     &nbsp; · &nbsp; <a href="#your-first-project">Your first project</a>
-    &nbsp; · &nbsp; <a href="docs/distribuzione.md#run-from-source">Run from source</a>
+    &nbsp; · &nbsp; <a href="docs/distribution.md#run-from-source">Run from source</a>
     &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a>
   </p>
   <p>macOS &nbsp; • &nbsp; Windows &nbsp; • &nbsp; Linux</p>
@@ -37,7 +37,7 @@ Choose an installer for **YAAM 0.0.1** or [see the latest release](https://githu
 | Windows 11 | [64-bit Intel or AMD](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Windows-x64-Setup.exe) | Run Setup and follow the prompts. You’ll need administrator privileges. |
 | Linux · Ubuntu 24.04 | [AMD64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-amd64.deb) · [ARM64](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/YAAM-0.0.1-Linux-arm64.deb) | In your download folder, run `sudo apt install ./YAAM-0.0.1-Linux-$(dpkg --print-architecture).deb`. |
 
-> **Before you install**, [verify your download](docs/distribuzione.md#verify-your-download) against [SHA256SUMS](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/SHA256SUMS). In version 0.0.1, the macOS app has an ad hoc signature, with no Developer ID signature or Apple notarization. The Windows installer has no Authenticode signature from the publisher. Your operating system may warn you or block the app.
+> **Before you install**, [verify your download](docs/distribution.md#verify-your-download) against [SHA256SUMS](https://github.com/JuliusNixi/YAAM/releases/download/v0.0.1/SHA256SUMS). In version 0.0.1, the macOS app has an ad hoc signature, with no Developer ID signature or Apple notarization. The Windows installer has no Authenticode signature from the publisher. Your operating system may warn you or block the app.
 
 Each installer includes Electron, the app’s Node.js runtime, Python, and the engine libraries. On Linux, APT also installs the system libraries listed in the package. You can open a project before connecting a provider.
 
@@ -86,7 +86,7 @@ You may need to install Git, a browser, a compiler, or other tools separately, d
 
 ## Development and support
 
-The [distribution guide](docs/distribuzione.md) explains how to run YAAM from source, verify downloads, and build native installers. For Windows, see the [step-by-step setup guide](docs/installazione-windows.md).
+The [distribution guide](docs/distribution.md) explains how to run YAAM from source, verify downloads, and build native installers. For Windows, see the [step-by-step setup guide](docs/windows-installation.md).
 
 To [report a bug](https://github.com/JuliusNixi/YAAM/issues), include your YAAM version, operating system, and steps to reproduce the issue. Remove credentials and private information from logs before sharing them.
 

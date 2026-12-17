@@ -28,7 +28,7 @@ In version 0.0.1, the macOS app has an ad hoc signature and lacks Apple notariza
 
 ## Run from source
 
-On Windows, follow the [Windows setup guide](installazione-windows.md). On macOS and Linux, install Git, Node.js 24 with npm, Python 3.12, and the native build tools for your platform.
+On Windows, follow the [Windows setup guide](windows-installation.md). On macOS and Linux, install Git, Node.js 24 with npm, Python 3.12, and the native build tools for your platform.
 
 ### macOS
 

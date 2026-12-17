@@ -1,6 +1,6 @@
 # YAAM on Windows
 
-For a standard installation, [download the Windows x64 installer](https://github.com/JuliusNixi/YAAM/releases/latest), [verify your download](distribuzione.md#verify-your-download), and run Setup as an administrator. The installer includes the app runtime, Python, the Visual C++ Redistributable, and WebView2. Open YAAM from the Start menu.
+For a standard installation, [download the Windows x64 installer](https://github.com/JuliusNixi/YAAM/releases/latest), [verify your download](distribution.md#verify-your-download), and run Setup as an administrator. The installer includes the app runtime, Python, the Visual C++ Redistributable, and WebView2. Open YAAM from the Start menu.
 
 The steps below explain how to **run YAAM 0.0.1 from source on Windows 11 x64** with an Intel or AMD processor. You’ll need an internet connection for the initial setup. You can try the interface, terminal, and project features before connecting a provider. To chat with a model, install its provider’s CLI and sign in under the same Windows account you use for YAAM.
 
